@@ -17,7 +17,6 @@ import {
   Calendar,
   Users,
   Check,
-  Loader2,
   Minus,
   Plus,
   Tag,
@@ -30,6 +29,7 @@ import { useCurrency } from "@/components/currency-provider";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { getApiBaseUrl } from "@/lib/api-client";
 import { BOOKING_RULES_DEFAULTS } from "@/lib/booking-rules";
+import { BookingRoomsSkeleton } from "@/components/rooms-page-skeleton";
 import { fetchRooms, formatSeatsFree, type MarketingRoom } from "@/lib/rooms-api";
 import { createBookingApi, type BookingContact, type BookingResult } from "@/lib/bookings-api";
 import { validateCouponApi, type ValidateCouponResult } from "@/lib/coupons-api";
@@ -402,9 +402,7 @@ function BookingForm() {
       </section>
 
       {loadingRooms ? (
-        <div className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
-          <Loader2 className="h-6 w-6 animate-spin" /> Loading rooms…
-        </div>
+        <BookingRoomsSkeleton />
       ) : !room ? (
         <div className="container mx-auto px-4 py-16 text-center">
           <p className="text-muted-foreground">No rooms available to book right now.</p>

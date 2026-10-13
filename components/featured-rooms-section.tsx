@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, Loader2, Users } from "lucide-react";
+import { Check, Users } from "lucide-react";
 import { useCurrency } from "@/components/currency-provider";
+import { RoomsPageSkeleton } from "@/components/rooms-page-skeleton";
 import { fetchRooms, formatSeatsFree, type MarketingRoom } from "@/lib/rooms-api";
 
 export function FeaturedRoomsSection() {
@@ -20,8 +21,8 @@ export function FeaturedRoomsSection() {
     (async () => {
       setLoading(true);
       try {
-        const list = await fetchRooms({ limit: 12, currency });
-        if (!cancelled) setRooms(list);
+        const list = await fetchRooms({ limit: 6, currency });
+        if (!cancelled) setRooms(list.slice(0, 6));
       } catch {
         if (!cancelled) setRooms([]);
       } finally {
@@ -34,11 +35,7 @@ export function FeaturedRoomsSection() {
   }, [currency, ready]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin" /> Loading available rooms…
-      </div>
-    );
+    return <RoomsPageSkeleton count={6} className="lg:grid-cols-3" />;
   }
 
   if (rooms.length === 0) {

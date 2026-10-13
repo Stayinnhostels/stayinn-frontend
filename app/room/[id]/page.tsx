@@ -9,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RoomReviewsSection } from "@/components/room-reviews-section";
 import { useCurrency } from "@/components/currency-provider";
+import { RoomDetailSkeleton } from "@/components/rooms-page-skeleton";
 import { fetchRoomById, formatSeatsFree, isRoomListedOnSite, type MarketingRoom } from "@/lib/rooms-api";
-import { ArrowLeft, BedDouble, Check, Loader2, MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, BedDouble, Check, MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 export default function RoomDetailPage() {
   const { currency, formatPrice, ready } = useCurrency();
@@ -44,9 +45,9 @@ export default function RoomDetailPage() {
     return (
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
-        <div className="flex flex-1 items-center justify-center gap-2 text-muted-foreground">
-          <Loader2 className="h-6 w-6 animate-spin" /> Loading room…
-        </div>
+        <main className="flex-1">
+          <RoomDetailSkeleton />
+        </main>
         <SiteFooter />
       </div>
     );
