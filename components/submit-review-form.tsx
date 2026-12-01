@@ -78,8 +78,8 @@ export function SubmitReviewForm({
   }
 
   return (
-    <Card className={`rounded-3xl border-2 p-6 md:p-8 ${className ?? ""}`}>
-      <h3 className="text-xl font-extrabold mb-1">Write a review</h3>
+    <Card className={`gap-0 rounded-[28px] border border-line p-6 shadow-none md:p-8 ${className ?? ""}`}>
+      <h3 className="font-display mb-1 text-[24px] font-semibold tracking-[-0.4px]">Write a review</h3>
       {!allowRoomSelect && roomTitle ? (
         <p className="text-sm text-muted-foreground mb-4">
           Sharing feedback for <span className="font-semibold text-foreground">{roomTitle}</span>
@@ -157,7 +157,7 @@ export function SubmitReviewForm({
             minLength={10}
           />
         </div>
-        <Button type="submit" className="rounded-full font-bold w-full sm:w-auto" disabled={submitting}>
+        <Button type="submit" className="h-12 w-full rounded-full bg-ink-950 px-6 font-semibold text-white hover:bg-ink-800 sm:w-auto" disabled={submitting}>
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin mr-2" /> Submitting…

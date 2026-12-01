@@ -7,33 +7,122 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Loader2, Lock, Mail } from "lucide-react";
 import { AuthLayout } from "@/components/auth/auth-layout";
-import { AUTH_FIELD, AUTH_ICON, AUTH_LABEL, AUTH_SUBMIT } from "@/components/auth/auth-field";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+import { FieldShell, PillButton, fieldInputClass } from "@/components/v2/ui";
 import { useAuth } from "@/lib/auth-context";
+import { postLoginOtpRequest } from "@/lib/api/auth";
 import { readReturnPathFromSearch, safeReturnPath, signupHref } from "@/lib/auth-redirect";
+import { cn } from "@/lib/utils";
+
+const identifier = z
+  .string()
+  .trim()
+  .max(120)
+  .refine((v) => /^\S+@\S+\.\S+$/.test(v) || /^\+?[\d\s()-]{7,20}$/.test(v), "Enter a valid email or phone number");
 
 const schema = z.object({
-  email: z.string().trim().email("Enter a valid email").max(120),
+  email: identifier,
   password: z.string().min(1, "Password is required").max(200),
   remember: z.boolean().optional(),
 });
 type FormValues = z.infer<typeof schema>;
+
+function OtpPanel({ initialIdentifier, onDone, onBack }: { initialIdentifier: string; onDone: () => void; onBack: () => void }) {
+  const { loginWithOtp } = useAuth();
+  const [id, setId] = useState(initialIdentifier);
+  const [code, setCode] = useState("");
+  const [sentTo, setSentTo] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send() {
+    const parsed = identifier.safeParse(id);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Enter your email or phone");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await postLoginOtpRequest(id);
+      setSentTo(res.destination);
+      toast.success(res.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send the code");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verify() {
+    if (!/^\d{6}$/.test(code)) {
+      setError("Enter the 6-digit code");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await loginWithOtp(id, code, true);
+      toast.success("Welcome back!");
+      onDone();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Sign in failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <FieldShell label="Email or phone" icon={<Mail />} htmlFor="otp-id">
+        <input id="otp-id" value={id} onChange={(e) => setId(e.target.value)} disabled={sentTo !== undefined} placeholder="you@example.com or +92 3XX…" className={fieldInputClass} autoComplete="username" />
+      </FieldShell>
+      {sentTo !== undefined ? (
+        <>
+          <p className="text-[14px] text-ink-500">
+            {sentTo ? `We emailed a 6-digit code to ${sentTo}.` : "If an account matches, we emailed it a 6-digit code."} It expires in 10 minutes.
+          </p>
+          <FieldShell label="6-digit code" icon={<KeyRound />} htmlFor="otp-code">
+            <input
+              id="otp-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="••••••"
+              className={cn(fieldInputClass, "tracking-[0.5em]")}
+            />
+          </FieldShell>
+        </>
+      ) : null}
+      {error ? <p className="text-[13px] font-medium text-red-600">{error}</p> : null}
+      <PillButton variant="dark" block loading={busy} disabled={busy} onClick={sentTo === undefined ? send : verify}>
+        {sentTo === undefined ? "Send code" : "Verify & sign in"}
+      </PillButton>
+      <div className="flex justify-between text-[13px]">
+        <button type="button" onClick={onBack} className="text-ink-500 hover:text-ink-950">
+          ← Use password instead
+        </button>
+        {sentTo !== undefined ? (
+          <button type="button" onClick={send} disabled={busy} className="font-medium text-brand hover:underline">
+            Resend code
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading, login } = useAuth();
   const [showPw, setShowPw] = useState(false);
+  const [mode, setMode] = useState<"password" | "otp">("password");
 
-  const returnTo = useMemo(
-    () => safeReturnPath(readReturnPathFromSearch(searchParams), "/account"),
-    [searchParams],
-  );
+  const returnTo = useMemo(() => safeReturnPath(readReturnPathFromSearch(searchParams), "/account"), [searchParams]);
 
   useEffect(() => {
     if (searchParams.get("verified") === "1") {
@@ -50,6 +139,7 @@ function LoginForm() {
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -72,92 +162,89 @@ function LoginForm() {
 
   if (loading || user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loader2 className="size-8 animate-spin text-ink-300" />
       </div>
     );
   }
 
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to book seats and manage your stays."
+      title="Welcome"
+      accent="back."
+      subtitle="Sign in to view your booking and rent schedule."
       footer={
         <>
-          New here?{" "}
-          <Link href={signupHref(returnTo)} className="font-bold text-primary hover:underline">
-            Create an account
+          New to Stay Inn?{" "}
+          <Link href="/booking" className="font-medium text-ink-950 hover:text-brand">
+            Book a seat
+          </Link>{" "}
+          or{" "}
+          <Link href={signupHref(returnTo)} className="font-medium text-ink-950 hover:text-brand">
+            create your account
           </Link>
+          .
         </>
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        <div className="space-y-2">
-          <Label htmlFor="email" className={AUTH_LABEL}>
-            Email
-          </Label>
-          <div className="relative">
-            <Mail className={AUTH_ICON} />
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@email.com"
-              className={`${AUTH_FIELD} pl-10`}
-              aria-invalid={!!errors.email}
-              {...register("email")}
-            />
+      {mode === "otp" ? (
+        <OtpPanel initialIdentifier={getValues("email")} onBack={() => setMode("password")} onDone={() => router.replace(returnTo)} />
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+          <div>
+            <FieldShell label="Email or phone" icon={<Mail />} htmlFor="email" invalid={!!errors.email}>
+              <input id="email" type="text" autoComplete="username" placeholder="you@example.com" className={fieldInputClass} aria-invalid={!!errors.email} {...register("email")} />
+            </FieldShell>
+            {errors.email ? <p className="mt-1.5 text-[13px] font-medium text-red-600">{errors.email.message}</p> : null}
           </div>
-          {errors.email && <p className="text-xs text-destructive font-medium">{errors.email.message}</p>}
-        </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password" className={AUTH_LABEL}>
-              Password
-            </Label>
-            <Link href="/forgot-password" className="text-xs font-bold text-primary hover:underline">
+          <div>
+            <FieldShell label="Password" icon={<Lock />} htmlFor="password" invalid={!!errors.password}>
+              <span className="flex items-center gap-2">
+                <input
+                  id="password"
+                  type={showPw ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  className={fieldInputClass}
+                  aria-invalid={!!errors.password}
+                  {...register("password")}
+                />
+                <button type="button" onClick={() => setShowPw((v) => !v)} className="text-ink-500 transition-colors hover:text-ink-950" aria-label={showPw ? "Hide password" : "Show password"}>
+                  {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </span>
+            </FieldShell>
+            {errors.password ? <p className="mt-1.5 text-[13px] font-medium text-red-600">{errors.password.message}</p> : null}
+          </div>
+
+          <div className="flex items-center justify-between text-[14px]">
+            <label className="flex cursor-pointer items-center gap-2 text-ink-500 select-none">
+              <input type="checkbox" className="size-4 rounded accent-ink-950" {...register("remember")} />
+              Remember me
+            </label>
+            <Link href="/forgot-password" className="font-medium text-brand hover:underline">
               Forgot password?
             </Link>
           </div>
-          <div className="relative">
-            <Lock className={AUTH_ICON} />
-            <Input
-              id="password"
-              type={showPw ? "text" : "password"}
-              autoComplete="current-password"
-              placeholder="••••••••"
-              className={`${AUTH_FIELD} pl-10 pr-10`}
-              aria-invalid={!!errors.password}
-              {...register("password")}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-              aria-label={showPw ? "Hide password" : "Show password"}
-            >
-              {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+
+          <PillButton type="submit" variant="dark" block loading={isSubmitting} disabled={isSubmitting}>
+            {isSubmitting ? "Signing in…" : "Sign in"}
+          </PillButton>
+
+          <div className="flex items-center gap-4 text-[13px] text-ink-300">
+            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
           </div>
-          {errors.password && <p className="text-xs text-destructive font-medium">{errors.password.message}</p>}
-        </div>
 
-        <label className="flex cursor-pointer select-none items-center gap-2 text-sm">
-          <Checkbox {...register("remember")} defaultChecked />
-          <span className="text-muted-foreground">Remember me for 30 days</span>
-        </label>
-
-        <Button type="submit" disabled={isSubmitting} size="lg" className={AUTH_SUBMIT}>
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" /> Signing in…
-            </>
-          ) : (
-            "Sign in"
-          )}
-        </Button>
-      </form>
+          <button
+            type="button"
+            onClick={() => setMode("otp")}
+            className="rounded-full border border-line py-3.5 text-[15px] font-semibold text-ink-950 transition-colors hover:border-ink-950"
+          >
+            Continue with phone (OTP)
+          </button>
+        </form>
+      )}
     </AuthLayout>
   );
 }
@@ -166,8 +253,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="flex min-h-screen items-center justify-center">
+          <Loader2 className="size-8 animate-spin text-ink-300" />
         </div>
       }
     >

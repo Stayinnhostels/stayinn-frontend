@@ -40,7 +40,7 @@ export const HOMEPAGE_HERO_DEFAULTS: HomepageHeroSettings = {
   heroTrustSubtitle: "24/7 CCTV & Security",
 };
 
-export const DEFAULT_HERO_IMAGE_SRC = "/assets/hero-hostel.jpg";
+export const DEFAULT_HERO_IMAGE_SRC = "/v2/hero.png";
 
 export function resolveHeroImageSrc(heroImageUrl: string) {
   const trimmed = heroImageUrl.trim();

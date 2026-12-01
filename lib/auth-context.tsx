@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   postForgotPassword,
   postLogin,
+  postLoginOtpVerify,
   postLogout,
   postResendVerification,
   postResetPassword,
@@ -33,6 +34,8 @@ interface AuthContextValue {
   isAdmin: boolean;
   pendingSignupEmail: string | null;
   login: (email: string, password: string, remember?: boolean) => Promise<AuthUser>;
+  /** Sign in with a 6-digit code emailed via POST /api/auth/otp/request (email or phone identifier). */
+  loginWithOtp: (identifier: string, code: string, remember?: boolean) => Promise<AuthUser>;
   signup: (input: {
     fullName: string;
     email: string;
@@ -106,8 +109,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           refreshToken: nextRefresh,
         } = await postLogin(email, password);
         if (!nextUser.emailVerified && nextUser.role === "user") {
-          setPendingSignupEmail(email);
-          setPendingEmail(email.trim().toLowerCase());
+          setPendingSignupEmail(nextUser.email || email);
+          setPendingEmail((nextUser.email || email).trim().toLowerCase());
           throw new Error(
             "Please verify your email before signing in. Check your inbox or request a new verification link.",
           );
@@ -121,6 +124,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return nextUser;
       },
 
+      async loginWithOtp(identifier, code, remember = true) {
+        const { user: nextUser, token: nextToken, refreshToken: nextRefresh } = await postLoginOtpVerify(identifier, code);
+        clearPendingSignupEmail();
+        setPendingEmail(null);
+        setUser(nextUser);
+        setToken(nextToken);
+        setRefreshToken(nextRefresh);
+        saveSession({ user: nextUser, token: nextToken, refreshToken: nextRefresh }, remember);
+        return nextUser;
+      },
       async signup({ fullName, email, password, returnPath }) {
         const from = safeReturnPath(returnPath);
         const { user: created } = await postSignup({

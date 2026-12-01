@@ -10,9 +10,11 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="v2 min-h-screen bg-white">
       <SiteHeader />
-      <AboutPageContent />
+      <main>
+        <AboutPageContent />
+      </main>
       <SiteFooter />
     </div>
   );

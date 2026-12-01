@@ -18,18 +18,18 @@ type RoomReviewsSectionProps = {
 
 function ReviewCard({ review, showRoomTitle }: { review: PublicReview; showRoomTitle?: boolean }) {
   return (
-    <Card className="rounded-3xl border-2 p-6">
+    <Card className="gap-0 rounded-[28px] border border-line p-6 shadow-none">
       <div className="flex gap-0.5 mb-3">
         {Array.from({ length: 5 }).map((_, i) => (
           <Star
             key={i}
-            className={`h-4 w-4 ${i < review.rating ? "fill-accent text-accent" : "text-muted-foreground/30"}`}
+            className={`h-4 w-4 ${i < review.rating ? "fill-star text-star" : "fill-line text-line"}`}
           />
         ))}
       </div>
       <p className="text-foreground/90 leading-relaxed mb-5">&quot;{review.comment}&quot;</p>
       <div className="flex items-center gap-3 border-t pt-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[image:var(--gradient-hero)] text-sm font-extrabold text-primary-foreground">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-ink-950">
           {review.guest_name.charAt(0)}
         </div>
         <div className="min-w-0">
@@ -79,18 +79,18 @@ export function RoomReviewsSection({ roomId, roomTitle }: RoomReviewsSectionProp
   const avg = averageRating(reviews);
 
   return (
-    <section className="container mx-auto mt-14 px-4" id="room-reviews">
+    <section className="mx-auto max-w-[1440px] scroll-mt-28 px-5 pb-20 lg:px-16 lg:pb-[120px]" id="room-reviews">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold md:text-3xl">Guest reviews</h2>
-          <p className="mt-1 text-muted-foreground">
+          <h2 className="font-display text-[28px] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[36px]">Guest reviews</h2>
+          <p className="mt-1 text-ink-500">
             What residents say about {roomTitle}
           </p>
         </div>
         {!loading && !loadError && reviews.length > 0 && (
-          <div className="flex items-center gap-2 rounded-full border-2 bg-card px-4 py-2">
-            <Star className="h-5 w-5 fill-accent text-accent" />
-            <span className="text-lg font-extrabold">{avg}</span>
+          <div className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2">
+            <Star className="h-5 w-5 fill-star text-star" />
+            <span className="text-lg font-semibold">{avg}</span>
             <span className="text-sm text-muted-foreground">
               ({reviews.length} review{reviews.length === 1 ? "" : "s"})
             </span>
@@ -105,13 +105,13 @@ export function RoomReviewsSection({ roomId, roomTitle }: RoomReviewsSectionProp
               <Loader2 className="h-8 w-8 animate-spin" />
             </div>
           ) : loadError ? (
-            <Card className="rounded-3xl border-2 border-dashed p-10 text-center">
+            <Card className="rounded-[28px] border border-dashed border-ink-300 p-10 text-center shadow-none">
               <Star className="mx-auto h-10 w-10 text-muted-foreground/40" />
               <p className="mt-4 font-bold">Could not load reviews</p>
               <p className="mt-1 text-sm text-muted-foreground">Please refresh and try again.</p>
             </Card>
           ) : reviews.length === 0 ? (
-            <Card className="rounded-3xl border-2 border-dashed p-10 text-center">
+            <Card className="rounded-[28px] border border-dashed border-ink-300 p-10 text-center shadow-none">
               <Star className="mx-auto h-10 w-10 text-muted-foreground/40" />
               <p className="mt-4 font-bold">No reviews for this room yet</p>
               <p className="mt-1 text-sm text-muted-foreground">

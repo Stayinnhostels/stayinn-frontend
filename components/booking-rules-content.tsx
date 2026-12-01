@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { CalendarClock, Clock, FileText, Moon, ScrollText, Shield } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
 import { useSiteSettings } from "@/components/site-settings-provider";
+import { PhotoHero } from "@/components/v2/sections";
+import { CheckList, Reveal } from "@/components/v2/ui";
 import {
   STAY_SECURITY_NOTICE_POLICY,
   cancellationPolicyDescription,
@@ -13,165 +12,134 @@ import {
   formatTime24h,
   parseHouseRulesLines,
 } from "@/lib/booking-rules";
+import { cn } from "@/lib/utils";
 
-function RuleRow({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4 py-3 border-b border-border/60 last:border-0">
-      <span className="text-sm font-semibold text-foreground">{label}</span>
-      <span className="text-sm text-muted-foreground sm:text-right">{value}</span>
-    </div>
-  );
-}
-
-function YesNo({ allowed }: { allowed: boolean }) {
-  return (
-    <span className={allowed ? "text-emerald-600 font-semibold" : "text-muted-foreground"}>
-      {allowed ? "Yes" : "No"}
-    </span>
-  );
-}
-
+/** Booking rules from dashboard Settings → Booking, laid out per Figma V2 "Booking Rules". */
 export function BookingRulesContent() {
   const s = useSiteSettings();
-  const houseRuleLines = parseHouseRulesLines(s.houseRules);
+  const houseRules = parseHouseRulesLines(s.houseRules);
+  const windowLabel =
+    s.cancellationWindowHours >= 24
+      ? `${Math.round(s.cancellationWindowHours / 24)} days (${s.cancellationWindowHours} hours)`
+      : `${s.cancellationWindowHours} hours`;
+
+  const sections = [
+    {
+      id: "booking",
+      title: "Booking & payment",
+      items: [
+        "Book one or more seats online — pay nothing upfront.",
+        "We confirm your booking via WhatsApp or phone within a few hours.",
+        `Bookings open up to ${s.advanceBookingDays} days before move-in.`,
+        `Deposit required: ${s.depositPercent}% of total rent, plus a refundable security deposit collected once at check-in.`,
+      ],
+    },
+    {
+      id: "check-in",
+      title: "Check-in",
+      items: [
+        "Bring a valid CNIC or student ID for every resident.",
+        `Check-in from ${formatTime24h(s.checkInTime)} · check-out by ${formatTime24h(s.checkOutTime)}.`,
+        "Keys / biometric access are issued on arrival.",
+      ],
+    },
+    {
+      id: "house-rules",
+      title: "House rules",
+      items: [
+        `Quiet hours ${formatTime24h(s.quietHoursStart)} – ${formatTime24h(s.quietHoursEnd)}.`,
+        ...houseRules,
+        s.smokingAllowed ? "Smoking only in designated areas." : "No smoking inside the building.",
+        s.allowPets ? "Pets are welcome." : "Pets are not allowed.",
+        s.allowChildren ? "Children are welcome with a guardian." : "Children are not accommodated.",
+      ],
+    },
+    {
+      id: "cancellation",
+      title: "Cancellation",
+      items: [
+        `${cancellationPolicyTitle(s.cancellationPolicy)} policy — ${cancellationPolicyDescription(s.cancellationPolicy, s.cancellationWindowHours)}`,
+        `Free cancellation window: ${windowLabel}.`,
+      ],
+    },
+    {
+      id: "moving-out",
+      title: "Moving out",
+      items: [
+        `Stays run from ${s.minStay} to ${s.maxStay} ${s.maxStay === 1 ? "month" : "months"}.`,
+        ...STAY_SECURITY_NOTICE_POLICY.paragraphs,
+      ],
+    },
+  ];
+
+  const [active, setActive] = useState(sections[0].id);
+  useEffect(() => {
+    const els = sections.map((x) => document.getElementById(x.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="space-y-8">
-      <Card className="border-2 shadow-[var(--shadow-card)]">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Clock className="h-5 w-5 text-primary" />
-            Check-in &amp; check-out
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <RuleRow label="Check-in from" value={formatTime24h(s.checkInTime)} />
-          <RuleRow label="Check-out by" value={formatTime24h(s.checkOutTime)} />
-          <RuleRow
-            label="Quiet hours"
-            value={`${formatTime24h(s.quietHoursStart)} – ${formatTime24h(s.quietHoursEnd)}`}
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="border-2 shadow-[var(--shadow-card)]">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <CalendarClock className="h-5 w-5 text-primary" />
-            Stay duration &amp; booking window
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <RuleRow
-            label="Minimum stay"
-            value={`${s.minStay} ${s.minStay === 1 ? "month" : "months"}`}
-          />
-          <RuleRow
-            label="Maximum stay"
-            value={`${s.maxStay} ${s.maxStay === 1 ? "month" : "months"}`}
-          />
-          <RuleRow
-            label="Advance booking"
-            value={`Up to ${s.advanceBookingDays} days before move-in`}
-          />
-          <RuleRow label="Deposit required" value={`${s.depositPercent}% of total rent`} />
-        </CardContent>
-      </Card>
-
-      <Card className="border-2 shadow-[var(--shadow-card)]">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <ScrollText className="h-5 w-5 text-primary" />
-            {STAY_SECURITY_NOTICE_POLICY.title}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0 space-y-2">
-          {STAY_SECURITY_NOTICE_POLICY.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="text-sm text-muted-foreground leading-relaxed">
-              {paragraph}
-            </p>
+    <>
+      <PhotoHero
+        image="/v2/why-photo.png"
+        eyebrow="Booking rules"
+        height="sm"
+        before="The fine print,"
+        accent="made simple."
+        intro="Everything you need to know before you move in — clear, fair and transparent."
+      />
+      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-16 lg:grid-cols-[300px_1fr] lg:gap-24 lg:px-16 lg:py-[120px]">
+        <nav className="hidden self-start lg:sticky lg:top-32 lg:block" aria-label="On this page">
+          <p className="v2-eyebrow text-ink-500">On this page</p>
+          <ul className="mt-4 flex flex-col gap-1">
+            {sections.map((x, i) => (
+              <li key={x.id}>
+                <a
+                  href={`#${x.id}`}
+                  className={cn(
+                    "flex items-center gap-3 rounded-[14px] px-4 py-2.5 text-[15px] transition-colors",
+                    active === x.id ? "bg-cloud font-medium text-ink-950" : "text-ink-500 hover:text-ink-950",
+                  )}
+                >
+                  <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
+                  {x.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex min-w-0 flex-col">
+          {sections.map((x, i) => (
+            <Reveal key={x.id} as="section" id={x.id} className={cn("scroll-mt-32 py-10 first:pt-0", i > 0 && "border-t border-line")}>
+              <h2 className="flex items-baseline gap-4">
+                <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-[28px] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[36px]">{x.title}</span>
+              </h2>
+              <CheckList large className="mt-6" items={x.items} />
+            </Reveal>
           ))}
-        </CardContent>
-      </Card>
-
-      <Card className="border-2 shadow-[var(--shadow-card)]">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Shield className="h-5 w-5 text-primary" />
-            Cancellation policy
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0 space-y-3">
-          <p className="text-sm font-bold text-primary">{cancellationPolicyTitle(s.cancellationPolicy)}</p>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {cancellationPolicyDescription(s.cancellationPolicy, s.cancellationWindowHours)}
-          </p>
-          <RuleRow
-            label="Free cancellation window"
-            value={
-              s.cancellationWindowHours >= 24
-                ? `${Math.round(s.cancellationWindowHours / 24)} days (${s.cancellationWindowHours} hours)`
-                : `${s.cancellationWindowHours} hours`
-            }
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="border-2 shadow-[var(--shadow-card)]">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <FileText className="h-5 w-5 text-primary" />
-            Guest policies
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <RuleRow label="Children welcome" value={<YesNo allowed={s.allowChildren} />} />
-          <RuleRow label="Pets allowed" value={<YesNo allowed={s.allowPets} />} />
-          <RuleRow
-            label="Smoking"
-            value={
-              s.smokingAllowed ? (
-                <span className="text-amber-600 font-semibold">Allowed in designated areas</span>
-              ) : (
-                <YesNo allowed={false} />
-              )
-            }
-          />
-        </CardContent>
-      </Card>
-
-      {houseRuleLines.length > 0 ? (
-        <Card className="border-2 shadow-[var(--shadow-card)]">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Moon className="h-5 w-5 text-primary" />
-              House rules
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ul className="space-y-3">
-              {houseRuleLines.map((line) => (
-                <li key={line} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      <div className="rounded-3xl border-2 bg-muted/40 p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <p className="font-extrabold text-lg">Ready to book your seat?</p>
-          <p className="text-sm text-muted-foreground mt-1">
-            Review the rules above, then choose a room and complete your reservation.
+          <p className="mt-6 text-[14px] text-ink-500">
+            Also see our{" "}
+            <Link href="/terms" className="font-medium text-brand hover:underline">
+              Terms &amp; Conditions
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="font-medium text-brand hover:underline">
+              Privacy Policy
+            </Link>
+            .
           </p>
         </div>
-        <Button asChild size="lg" className="rounded-full font-bold shrink-0">
-          <Link href="/booking">Book a seat</Link>
-        </Button>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

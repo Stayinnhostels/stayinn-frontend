@@ -24,6 +24,10 @@ export type SiteSettings = {
   emergencyLabel: string;
   fullAddress: string;
   mapUrl: string;
+  /** Front desk hours, e.g. "Mon–Sun · 9am – 9pm". */
+  officeHours: string;
+  /** About page "Prime location" list. */
+  aboutNearby: { place: string; distance: string }[];
   primaryColor: string;
   accentColor: string;
   website: string;
@@ -56,6 +60,13 @@ export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   emergencyLabel: "Emergency / front desk",
   fullAddress: "Lahore, Punjab, Pakistan",
   mapUrl: "",
+  officeHours: "Mon–Sun · 9am – 9pm",
+  aboutNearby: [
+    { place: "Colleges & universities", distance: "5 min walk" },
+    { place: "Metro station", distance: "8 min walk" },
+    { place: "IT hub", distance: "10 min drive" },
+    { place: "Cafés & groceries", distance: "Same street" },
+  ],
   primaryColor: DEFAULT_PRIMARY_COLOR,
   accentColor: DEFAULT_ACCENT_COLOR,
   website: "",
@@ -112,6 +123,8 @@ export async function fetchPublicSiteSettings(): Promise<SiteSettings> {
       ...merged,
       aboutValues: normalizeAboutValues(merged as unknown as Record<string, unknown>),
       faqs: normalizeFaqs(merged as unknown as Record<string, unknown>),
+      officeHours: merged.officeHours?.trim() || SITE_SETTINGS_DEFAULTS.officeHours,
+      aboutNearby: Array.isArray(merged.aboutNearby) ? merged.aboutNearby : SITE_SETTINGS_DEFAULTS.aboutNearby,
     };
   } catch {
     return SITE_SETTINGS_DEFAULTS;

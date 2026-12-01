@@ -22,7 +22,7 @@ export async function postLogin(
 ): Promise<{ user: AuthUser; token: string; refreshToken: string }> {
   const data = await apiFetch<LoginResponse>("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+    body: JSON.stringify({ email: email.includes("@") ? email.trim().toLowerCase() : email.trim(), password }),
     skipAuthRefresh: true,
   });
   if (!data.success || !data.token || !data.refreshToken || !data.user) {
@@ -33,6 +33,37 @@ export async function postLogin(
     token: data.token,
     refreshToken: data.refreshToken,
   };
+}
+
+/** Email the account (found by email or phone) a 6-digit sign-in code. */
+export async function postLoginOtpRequest(identifier: string): Promise<{ destination: string | null; message: string }> {
+  const raw = identifier.trim();
+  const data = await apiFetch<{ success: boolean; message?: string; destination?: string | null }>(
+    "/api/auth/otp/request",
+    {
+      method: "POST",
+      body: JSON.stringify({ identifier: raw.includes("@") ? raw.toLowerCase() : raw }),
+      skipAuthRefresh: true,
+    },
+  );
+  if (!data.success) throw new Error(data.message ?? "Could not send the code");
+  return { destination: data.destination ?? null, message: data.message ?? "Code sent" };
+}
+
+export async function postLoginOtpVerify(
+  identifier: string,
+  code: string,
+): Promise<{ user: AuthUser; token: string; refreshToken: string }> {
+  const raw = identifier.trim();
+  const data = await apiFetch<LoginResponse>("/api/auth/otp/verify", {
+    method: "POST",
+    body: JSON.stringify({ identifier: raw.includes("@") ? raw.toLowerCase() : raw, code: code.trim() }),
+    skipAuthRefresh: true,
+  });
+  if (!data.success || !data.token || !data.refreshToken || !data.user) {
+    throw new Error(data.message ?? "Invalid response from server");
+  }
+  return { user: mapBackendUserToAuthUser(data.user), token: data.token, refreshToken: data.refreshToken };
 }
 
 export async function postSignup(input: {

@@ -51,6 +51,10 @@ export type CreateBookingInput = {
   notes?: string;
   coupon_code?: string;
   currency?: DisplayCurrency;
+  /** Beds picked on the room seat map, e.g. "Bed 1, Bed 3" (count must equal seats_booked). */
+  seat_label?: string;
+  guest_cnic?: string;
+  resident_type?: "student" | "employee";
 };
 
 type CreateBookingResponse = {

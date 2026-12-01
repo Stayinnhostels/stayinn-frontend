@@ -1,6 +1,8 @@
 export type FaqItem = {
   q: string;
   a: string;
+  /** Help-centre topic (e.g. "Booking & payments"); empty = General. */
+  category?: string;
 };
 
 export const DEFAULT_FAQS: FaqItem[] = [
@@ -59,6 +61,7 @@ function sanitizeFaqItem(item: Partial<FaqItem> | null | undefined): FaqItem {
   return {
     q: String(item?.q ?? "").trim(),
     a: String(item?.a ?? "").trim(),
+    category: String(item?.category ?? "").trim(),
   };
 }
 

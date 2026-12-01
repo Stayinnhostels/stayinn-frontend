@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Heart, ShieldCheck, Sparkles, Users, type LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/components/site-settings-provider";
-import type { AboutValueIcon } from "@/lib/about-values";
-import { normalizeAboutValues } from "@/lib/about-values";
+import { CtaBand, PhotoHero } from "@/components/v2/sections";
+import { Eyebrow, Reveal } from "@/components/v2/ui";
+import { fetchPublicFacilities } from "@/lib/facilities-api";
+import type { AboutValueIcon } from "@/lib/about-page";
+import { cn } from "@/lib/utils";
 
 const VALUE_ICONS: Record<AboutValueIcon, LucideIcon> = {
   heart: Heart,
@@ -14,141 +15,160 @@ const VALUE_ICONS: Record<AboutValueIcon, LucideIcon> = {
   sparkles: Sparkles,
   users: Users,
 };
+const VALUE_TONES = ["bg-sun", "bg-white", "bg-white", "bg-white"];
 
-function resolveValueIcon(icon: string): LucideIcon {
-  if (icon in VALUE_ICONS) return VALUE_ICONS[icon as AboutValueIcon];
-  return Heart;
+/** Split "Ready to find your seat?" → ["Ready to find", "your seat?"] for the two-tone CTA headline. */
+function splitTail(text: string, words = 2): [string, string] {
+  const parts = text.trim().split(/\s+/);
+  if (parts.length <= words) return ["", text.trim()];
+  return [parts.slice(0, -words).join(" "), parts.slice(-words).join(" ")];
 }
 
+/** About page from dashboard Website → About, laid out per Figma V2 "About". */
 export function AboutPageContent() {
-  const settings = useSiteSettings();
+  const s = useSiteSettings();
+  const [facilitiesCount, setFacilitiesCount] = useState(0);
 
-  const values = normalizeAboutValues(settings as unknown as Record<string, unknown>).filter(
-    (v) => v.title.trim() || v.desc.trim(),
-  );
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicFacilities().then((f) => !cancelled && setFacilitiesCount(f.length));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const missionStats = settings.aboutShowMissionStats
-    ? [
-        { k: settings.aboutStat1Value, v: settings.aboutStat1Label },
-        { k: settings.aboutStat2Value, v: settings.aboutStat2Label },
-        { k: settings.aboutStat3Value, v: settings.aboutStat3Label },
-      ].filter((s) => s.k.trim() || s.v.trim())
-    : [];
+  const stats = [
+    ...(s.aboutShowMissionStats
+      ? [
+          { k: s.aboutStat1Value, v: s.aboutStat1Label },
+          { k: s.aboutStat2Value, v: s.aboutStat2Label },
+          { k: s.aboutStat3Value, v: s.aboutStat3Label },
+        ]
+      : []),
+    ...(s.aboutShowBrokerage ? [{ k: s.aboutBrokerageValue, v: s.aboutBrokerageLabel }] : []),
+    ...(facilitiesCount ? [{ k: String(facilitiesCount), v: "Facilities included" }] : []),
+  ]
+    .filter((x) => x.k.trim() || x.v.trim())
+    .slice(0, 4);
 
-  const brokerageStat =
-    settings.aboutShowBrokerage &&
-    (settings.aboutBrokerageValue.trim() || settings.aboutBrokerageLabel.trim())
-      ? [{ k: settings.aboutBrokerageValue, v: settings.aboutBrokerageLabel }]
-      : [];
-
-  const stats = [...missionStats, ...brokerageStat];
+  const values = s.aboutValues.filter((v) => v.title || v.desc).slice(0, 4);
+  const [ctaA, ctaB] = splitTail(s.aboutCtaHeading || "Come meet the team.");
+  const officeHoursShort = s.officeHours.includes("·") ? s.officeHours.split("·").pop()!.trim() : s.officeHours;
 
   return (
     <>
-      <section className="container mx-auto px-4 pt-10 pb-12 md:pt-14 md:pb-16">
-        <div className="max-w-3xl">
-          {settings.aboutBadgeText.trim() ? (
-            <Badge variant="outline" className="rounded-full border-primary/30 text-primary font-bold mb-4">
-              {settings.aboutBadgeText}
-            </Badge>
-          ) : null}
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
-            {settings.aboutTitleLine1.trim() ? <>{settings.aboutTitleLine1} </> : null}
-            {settings.aboutTitleAccent.trim() ? (
-              <span className="bg-[image:var(--gradient-hero)] bg-clip-text text-transparent">
-                {settings.aboutTitleAccent}
-              </span>
-            ) : null}
-          </h1>
-          {settings.aboutIntro.trim() ? (
-            <p className="mt-4 text-lg text-muted-foreground max-w-2xl">{settings.aboutIntro}</p>
-          ) : null}
-        </div>
+      <PhotoHero
+        image="/v2/hero.png"
+        eyebrow={s.aboutBadgeText || "About us"}
+        height="lg"
+        before={s.aboutTitleLine1 || "A home base for students"}
+        accent={s.aboutTitleAccent || "and young professionals."}
+        intro={s.aboutIntro}
+      />
 
-        <div className="mt-10 md:mt-12 grid gap-8 md:grid-cols-2 md:items-center">
-          <div className="space-y-4">
-            {settings.aboutMissionHeading.trim() ? (
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">{settings.aboutMissionHeading}</h2>
+      {s.aboutMissionHeading || s.aboutMissionParagraph1 || s.aboutMissionParagraph2 ? (
+        <section className="bg-white">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-[88px] lg:gap-16 lg:px-16 lg:py-[140px]">
+            <Reveal>
+              <Eyebrow number="01">Our story</Eyebrow>
+            </Reveal>
+            {s.aboutMissionHeading ? (
+              <Reveal delay={80}>
+                <p className="font-display max-w-[1200px] text-[30px] leading-[1.15] font-semibold tracking-[-1px] text-ink-950 lg:text-[52px] lg:leading-[1.1]">
+                  {s.aboutMissionHeading}
+                </p>
+              </Reveal>
             ) : null}
-            {settings.aboutMissionParagraph1.trim() ? (
-              <p className="text-muted-foreground leading-relaxed">{settings.aboutMissionParagraph1}</p>
-            ) : null}
-            {settings.aboutMissionParagraph2.trim() ? (
-              <p className="text-muted-foreground leading-relaxed">{settings.aboutMissionParagraph2}</p>
-            ) : null}
-          </div>
-          {stats.length > 0 ? (
-            <div className="grid grid-cols-2 gap-5">
-              {stats.map((s) => (
-                <div key={`${s.k}-${s.v}`} className="rounded-3xl border-2 p-6 text-center bg-muted/30">
-                  {s.k.trim() ? <div className="text-3xl font-extrabold text-primary">{s.k}</div> : null}
-                  {s.v.trim() ? <div className="text-sm text-muted-foreground mt-1">{s.v}</div> : null}
-                </div>
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-24">
+              {[s.aboutMissionParagraph1, s.aboutMissionParagraph2].filter(Boolean).map((p, i) => (
+                <Reveal key={i} delay={140 + i * 80}>
+                  <p className="text-[16px] leading-[1.7] text-ink-500 lg:text-[18px]">{p}</p>
+                </Reveal>
               ))}
             </div>
-          ) : null}
-        </div>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
-      {values.length > 0 ? (
-        <section className="bg-muted/40 py-20">
-          <div className="container mx-auto px-4">
-            <div className="max-w-2xl mb-12">
-              {settings.aboutValuesBadge.trim() ? (
-                <Badge variant="outline" className="rounded-full border-secondary/40 text-secondary font-bold mb-4">
-                  {settings.aboutValuesBadge}
-                </Badge>
-              ) : null}
-              {settings.aboutValuesHeading.trim() ? (
-                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">{settings.aboutValuesHeading}</h2>
-              ) : null}
-            </div>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {values.map(({ icon, title, desc }, index) => {
-                const Icon = resolveValueIcon(icon);
+      {stats.length ? (
+        <section className="bg-sky">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-8 px-5 py-14 lg:flex lg:justify-between lg:px-16 lg:py-[88px]">
+            {stats.map((st, i) => (
+              <Reveal key={`${st.k}-${i}`} delay={i * 80} className="flex flex-col gap-1.5">
+                <span className="font-display text-[40px] leading-none font-semibold tracking-[-1px] text-ink-950 lg:text-[52px]">{st.k}</span>
+                <span className="text-[13px] font-medium text-ink-500">{st.v}</span>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {values.length ? (
+        <section className="bg-cloud">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-[88px] lg:gap-14 lg:px-16 lg:py-[120px]">
+            <Reveal className="flex flex-col gap-6">
+              <Eyebrow number="02">{s.aboutValuesBadge || "What we stand for"}</Eyebrow>
+              <h2 className="font-display max-w-[640px] text-[34px] leading-[1.08] font-semibold tracking-[-1px] text-ink-950 lg:text-[52px]">
+                {s.aboutValuesHeading || "What we stand for"}
+              </h2>
+            </Reveal>
+            <div className={cn("grid gap-4 sm:grid-cols-2 lg:gap-5", values.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+              {values.map((v, i) => {
+                const Icon = VALUE_ICONS[v.icon] ?? Heart;
                 return (
-                <div
-                  key={`${title}-${index}`}
-                  className="rounded-3xl bg-card border-2 p-7 hover:border-primary/40 hover:-translate-y-1 transition-all"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary mb-4">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  {title.trim() ? <h3 className="font-extrabold text-lg mb-1">{title}</h3> : null}
-                  {desc.trim() ? <p className="text-sm text-muted-foreground">{desc}</p> : null}
-                </div>
-              );
+                  <Reveal
+                    key={`${v.title}-${i}`}
+                    delay={i * 90}
+                    className={cn("group flex min-h-[300px] flex-col justify-between rounded-[28px] p-7 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-elevate)] lg:min-h-[376px] lg:p-8", VALUE_TONES[i])}
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
+                      <Icon className={cn("size-6 transition-transform duration-500 group-hover:scale-110", i === 0 ? "text-brand" : "text-ink-950")} strokeWidth={1.7} />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[34px]">{v.title}</h3>
+                      <p className="mt-4 text-[16px] leading-[1.6] text-ink-500">{v.desc}</p>
+                    </div>
+                  </Reveal>
+                );
               })}
             </div>
           </div>
         </section>
       ) : null}
 
-      {(settings.aboutCtaHeading.trim() ||
-        settings.aboutCtaDescription.trim() ||
-        settings.aboutCtaPrimaryLabel.trim() ||
-        (settings.aboutCtaShowSecondary && settings.aboutCtaSecondaryLabel.trim())) && (
-        <section className="container mx-auto px-4 py-20 text-center max-w-2xl">
-          {settings.aboutCtaHeading.trim() ? (
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">{settings.aboutCtaHeading}</h2>
-          ) : null}
-          {settings.aboutCtaDescription.trim() ? (
-            <p className="mt-4 text-muted-foreground">{settings.aboutCtaDescription}</p>
-          ) : null}
-          <div className="mt-7 flex justify-center gap-3 flex-wrap">
-            {settings.aboutCtaPrimaryLabel.trim() ? (
-              <Button asChild size="lg" className="rounded-full px-7 font-bold">
-                <Link href={settings.aboutCtaPrimaryHref || "/rooms"}>{settings.aboutCtaPrimaryLabel}</Link>
-              </Button>
-            ) : null}
-            {settings.aboutCtaShowSecondary && settings.aboutCtaSecondaryLabel.trim() ? (
-              <Button asChild size="lg" variant="outline" className="rounded-full px-7 font-bold border-2">
-                <Link href={settings.aboutCtaSecondaryHref || "/contact"}>{settings.aboutCtaSecondaryLabel}</Link>
-              </Button>
-            ) : null}
+      {s.aboutNearby.length ? (
+        <section className="bg-white">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-10 px-5 py-[88px] lg:flex-row lg:gap-20 lg:px-16 lg:py-[140px]">
+            <Reveal className="group w-full overflow-hidden rounded-[28px] lg:w-[640px] lg:shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/v2/hero.png" alt="" aria-hidden loading="lazy" className="h-[320px] w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105 lg:h-[520px]" />
+            </Reveal>
+            <Reveal delay={120} className="flex w-full flex-col gap-6">
+              <Eyebrow number="03">Prime location</Eyebrow>
+              <h2 className="font-display text-[32px] leading-[1.1] font-semibold tracking-[-1px] text-ink-950 lg:text-[44px]">
+                Walking distance to <span className="text-brand lg:text-[56px]">everything</span> that matters.
+              </h2>
+              <ul className="mt-2 flex flex-col">
+                {s.aboutNearby.map((n) => (
+                  <li key={n.place} className="flex items-center justify-between gap-4 border-b border-line py-5 text-[16px]">
+                    <span className="font-medium text-ink-950">{n.place}</span>
+                    <span className="text-[14px] text-ink-500">{n.distance}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
         </section>
-      )}
+      ) : null}
+
+      <CtaBand
+        chip={`Tours daily  ·  ${officeHoursShort}`}
+        before={ctaA || "Come meet"}
+        accent={ctaB}
+        primary={s.aboutCtaPrimaryLabel ? { label: s.aboutCtaPrimaryLabel, href: s.aboutCtaPrimaryHref || "/rooms" } : { label: "Book your seat", href: "/booking" }}
+        secondary={s.aboutCtaShowSecondary && s.aboutCtaSecondaryLabel ? { label: s.aboutCtaSecondaryLabel, href: s.aboutCtaSecondaryHref || "/contact" } : null}
+      />
     </>
   );
 }

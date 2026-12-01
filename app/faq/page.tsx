@@ -11,9 +11,11 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="v2 min-h-screen bg-white">
       <SiteHeader />
-      <FaqPageContent />
+      <main>
+        <FaqPageContent />
+      </main>
       <SiteFooter />
     </div>
   );

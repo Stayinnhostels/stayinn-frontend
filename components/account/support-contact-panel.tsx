@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone, Siren } from "lucide-react";
+import { WhatsAppIcon } from "@/components/whatsapp-link";
+import { ArrowUpRight, Mail, MapPin, Phone, Siren } from "lucide-react";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { formatPhoneForDisplay } from "@/lib/property-contact";
 import { resolveMapOpenUrl } from "@/lib/map-embed";
@@ -40,7 +41,7 @@ export function SupportContactPanel({ variant = "full", className }: Props) {
           href: whatsappUrl,
           external: true,
           cta: "Message",
-          icon: MessageCircle,
+          icon: WhatsAppIcon,
         }
       : null,
     phone

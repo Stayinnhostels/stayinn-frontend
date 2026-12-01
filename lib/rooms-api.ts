@@ -26,6 +26,8 @@ export type ApiRoom = {
   images: string[];
   badge: string | null;
   display_order?: number;
+  gender_policy?: "mixed" | "male" | "female";
+  description_html?: string;
 };
 
 /** Room shape used by marketing pages */
@@ -50,6 +52,10 @@ export type MarketingRoom = {
   amenities: string[];
   badge?: string;
   status: string;
+  /** Floor / room gender rule from the dashboard (mixed, male, female). */
+  gender_policy: "mixed" | "male" | "female";
+  /** Safe HTML rendered from the Markdown description (detail endpoint only). */
+  desc_html: string;
 };
 
 const PLACEHOLDER_IMG = "/assets/room-2seater.jpg";
@@ -100,6 +106,8 @@ export function mapApiRoomToMarketing(room: ApiRoom): MarketingRoom {
     amenities: room.amenities ?? [],
     badge: room.badge ?? undefined,
     status: room.status,
+    gender_policy: room.gender_policy ?? "mixed",
+    desc_html: room.description_html ?? "",
   };
 }
 
@@ -147,4 +155,28 @@ export async function fetchRoomById(
   } catch {
     return null;
   }
+}
+
+export type RoomSeat = { number: number; label: string; status: "available" | "booked" | "unavailable" };
+
+/** Website seat picker: GET /api/v1/rooms/:id/seats — which beds are free for the stay window. */
+export async function fetchRoomSeats(
+  id: string,
+  params: { moveIn?: string; months?: number; nights?: number } = {},
+): Promise<{ seats: RoomSeat[]; available: number; total: number }> {
+  const q = new URLSearchParams();
+  if (params.moveIn) q.set("move_in", params.moveIn);
+  if (params.nights) q.set("nights", String(params.nights));
+  else if (params.months) q.set("months", String(params.months));
+  const data = await apiFetch<{ success: boolean; seats: RoomSeat[]; available: number; total: number }>(
+    `/api/v1/rooms/${encodeURIComponent(id)}/seats?${q.toString()}`,
+  );
+  if (!data.success || !Array.isArray(data.seats)) throw new Error("Could not load seats");
+  return { seats: data.seats, available: data.available, total: data.total };
+}
+
+/** Bed number → plan code shown on the seat map (bunk pairs: 1→A1, 2→A2, 3→B1, 4→B2 …). */
+export function seatCode(n: number) {
+  const col = Math.floor((n - 1) / 2);
+  return `${String.fromCharCode(65 + (col % 26))}${((n - 1) % 2) + 1}`;
 }
