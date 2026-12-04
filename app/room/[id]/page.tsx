@@ -158,18 +158,22 @@ function SeatMap({ seats, selected, onToggle }: { seats: RoomSeat[]; selected: n
     const c = Math.floor(i / 2);
     (cols[c] ??= []).push(s);
   });
+  // Small rooms (≤4 seats) read best as one row at every width; bunk columns only for big dorms,
+  // otherwise a 2-seat room becomes a single tall column in a wide, empty box.
+  const singleRow = seats.length <= 4;
   return (
-    <div className="rounded-[28px] border border-dashed border-ink-300/60 bg-cloud px-2.5 py-5 lg:px-6 lg:py-7">
+    <div className="rounded-[28px] border border-dashed border-ink-300/60 bg-cloud px-2.5 py-5 lg:px-6 lg:py-6">
       <p className="v2-eyebrow text-center text-ink-500">Window</p>
-      {/* Mobile: one row; desktop: bunk columns */}
-      <div className="v2-no-scrollbar my-4 overflow-x-auto lg:hidden">
-        <div className="mx-auto flex w-max gap-3.5 px-1">
+      {/* One row (mobile, and small rooms on desktop); desktop dorms: bunk columns */}
+      <div className={cn("v2-no-scrollbar my-1 overflow-x-auto lg:my-2", !singleRow && "lg:hidden")}>
+        {/* py leaves room for the selected seat's shadow, which overflow would otherwise clip */}
+        <div className="mx-auto flex w-max gap-3.5 px-2 pt-3 pb-6 lg:gap-6">
           {seats.map((s) => (
             <SeatTile key={s.number} seat={s} selected={selected.includes(s.number)} onToggle={() => onToggle(s.number)} />
           ))}
         </div>
       </div>
-      <div className="my-7 hidden flex-wrap justify-center gap-x-[120px] gap-y-6 lg:flex">
+      <div className={cn("my-6 hidden flex-wrap justify-center gap-x-[120px] gap-y-6", !singleRow && "lg:flex")}>
         {cols.map((col, i) => (
           <div key={i} className="flex flex-col gap-4">
             {col.map((s) => (
