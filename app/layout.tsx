@@ -21,9 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${settings.hotelName} — Hostel in Lahore for Students & Professionals`, template: `%s | ${settings.hotelName}` },
     description: settings.description,
     applicationName: settings.hotelName,
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
-      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.trim() } }
-      : {}),
+    // Google Search Console ownership (HTML-tag method). Env var overrides if it ever changes.
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || "ocnpnB_6zxcyRF5B-9P90jbcN0DmRTVSBmF4-ftBuVk",
+    },
     formatDetection: { telephone: false, email: false, address: false },
     icons: {
       icon: TAB_LOGO_SRC,
