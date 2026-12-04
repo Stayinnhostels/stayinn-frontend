@@ -349,9 +349,10 @@ function RoomsPageContent() {
           <div className="max-w-[820px]">
             <h1 className="v2-rise font-display text-[40px] leading-[1.05] font-semibold tracking-[-1.5px] text-ink-950 lg:text-[64px]" style={{ ["--v2-delay" as string]: "80ms" }}>
               Find your <span className="text-brand lg:text-[92px] lg:leading-[0.98] lg:tracking-[-2px]">seat.</span>
+              <span className="sr-only"> — hostel rooms and shared seats in Lahore</span>
             </h1>
             <p className="v2-rise mt-3 text-[16px] leading-[1.65] text-ink-500 lg:mt-7 lg:text-[18px]" style={{ ["--v2-delay" as string]: "160ms" }}>
-              Filter rooms and book one or more seats. Every seat includes WiFi, utilities, housekeeping and 24/7 security.
+              Compare hostel rooms in Lahore and book one or more seats. Every seat includes WiFi, utilities, housekeeping and 24/7 security.
             </p>
             {staySearch ? (
               <div className="v2-rise mt-4 inline-flex flex-wrap items-center gap-3 rounded-full border border-brand/25 bg-sky px-4 py-2.5 text-[14px]" style={{ ["--v2-delay" as string]: "200ms" }}>
@@ -459,7 +460,7 @@ function RoomsPageContent() {
           </div>
 
           {loading ? (
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2">
               {[0, 1, 2, 3].map((i) => (
                 <RoomCardSkeleton key={i} />
               ))}
@@ -491,7 +492,7 @@ function RoomsPageContent() {
             </div>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 lg:gap-6">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:gap-6">
                 {filtered.slice(0, visible).map((r, i) => (
                   <Reveal key={r.id} delay={(i % 2) * 90}>
                     <RoomCard room={r} href={bookingHref(r)} />

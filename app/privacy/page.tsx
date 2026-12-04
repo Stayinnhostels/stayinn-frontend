@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
 import { LegalContactNote } from "@/components/legal-contact-note";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — Stay Inn Hostels",
-  description: "How Stay Inn Hostels collects, uses, and protects your personal data, including GDPR and cookie policies.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy | Stay Inn Hostels",
+  description:
+    "How Stay Inn Hostels collects, uses and protects the personal information of guests and residents, including booking details, ID documents and cookies.",
+  path: "/privacy",
+});
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

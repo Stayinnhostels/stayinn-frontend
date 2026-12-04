@@ -402,6 +402,7 @@ function RoomDetail() {
         </nav>
         <h1 className="v2-rise font-display mt-5 text-[48px] leading-[1.1] font-semibold tracking-[-1px] text-ink-950" style={{ ["--v2-delay" as string]: "60ms" }}>
           {roomTitle(room)}
+          <span className="sr-only"> — {room.type} hostel room in Lahore</span>
         </h1>
         <div className="v2-rise mt-5 flex items-center justify-between" style={{ ["--v2-delay" as string]: "120ms" }}>
           <div className="flex flex-wrap gap-2">
@@ -486,7 +487,7 @@ function RoomDetail() {
               <Chip tone="blue">{room.beds_available === 1 ? "1 seat left" : `${room.beds_available} seats left`}</Chip>
               {gender ? <Chip icon={<Home strokeWidth={1.8} />}>{gender}</Chip> : null}
             </div>
-            <h1 className="font-display text-[30px] leading-[1.15] font-semibold tracking-[-0.6px]">{roomTitle(room)}</h1>
+            <p role="heading" aria-level={1} className="font-display text-[30px] leading-[1.15] font-semibold tracking-[-0.6px]">{roomTitle(room)}</p>
           </div>
 
           {room.desc_html || room.desc.trim() ? (
@@ -650,7 +651,7 @@ function RoomDetail() {
                 </PillLink>
               </span>
             </div>
-            <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3 lg:gap-6">
               {similar.map((r, i) => (
                 <Reveal key={r.id} delay={i * 90}>
                   <RoomCard room={r} />

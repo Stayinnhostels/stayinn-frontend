@@ -92,6 +92,7 @@ export function FacilitiesContent() {
   return (
     <>
       <PhotoHero
+        seoSuffix="— hostel facilities at Stay Inn Hostels, Lahore"
         image="/v2/tile-rooftop.png"
         eyebrow="Facilities"
         height="lg"
@@ -115,7 +116,7 @@ export function FacilitiesContent() {
           {facilities === null ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-[232px] animate-pulse rounded-[28px] bg-white" />
+                <div key={i} className="h-[110px] animate-pulse rounded-[22px] bg-white sm:h-[232px] sm:rounded-[28px]" />
               ))}
             </div>
           ) : facilities.length === 0 ? (
@@ -125,13 +126,13 @@ export function FacilitiesContent() {
               {facilities.map((f, i) => {
                 const Icon = resolveFacilityIcon(f.icon);
                 return (
-                  <Reveal key={f.id} delay={(i % 4) * 70} className="group flex min-h-[200px] flex-col justify-between gap-10 rounded-[28px] bg-white p-6 transition-[background-color,transform,box-shadow] duration-500 hover:-translate-y-1 hover:bg-sky hover:shadow-[var(--shadow-elevate)] lg:min-h-[232px] lg:p-7">
-                    <span className="flex size-12 items-center justify-center rounded-full bg-brand-100 text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
+                  <Reveal key={f.id} delay={(i % 4) * 70} className="group flex items-start gap-4 rounded-[22px] bg-white p-5 transition-[background-color,transform,box-shadow] duration-500 hover:-translate-y-1 hover:bg-sky hover:shadow-[var(--shadow-elevate)] sm:min-h-[200px] sm:flex-col sm:justify-between sm:gap-10 sm:rounded-[28px] sm:p-6 lg:min-h-[232px] lg:p-7">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
                       <Icon className="size-5" strokeWidth={1.8} />
                     </span>
                     <div>
-                      <h3 className="text-[22px] leading-[1.3] font-semibold tracking-[-0.3px] text-ink-950">{f.title}</h3>
-                      <p className="mt-2 text-[14px] leading-[1.55] text-ink-500">{f.description}</p>
+                      <h3 className="text-[18px] leading-[1.3] font-semibold tracking-[-0.3px] text-ink-950 sm:text-[22px]">{f.title}</h3>
+                      <p className="mt-1 text-[14px] sm:mt-2 leading-[1.55] text-ink-500">{f.description}</p>
                     </div>
                   </Reveal>
                 );

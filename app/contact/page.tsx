@@ -167,6 +167,7 @@ export default function ContactPage() {
       <SiteHeader />
       <main>
         <PhotoHero
+        seoSuffix="— contact Stay Inn Hostels, Lahore"
           image="/v2/tile-rooftop.png"
           eyebrow="Contact"
           height="sm"
@@ -346,7 +347,7 @@ export default function ContactPage() {
                         <p className="flex items-center gap-2 text-[13px] text-ink-500">
                           <ShieldCheck className="size-4 text-wa" /> We only use your details to reply. No spam.
                         </p>
-                        <PillButton type="submit" variant="dark" loading={isSubmitting} disabled={isSubmitting}>
+                        <PillButton type="submit" variant="dark" block className="sm:w-auto" loading={isSubmitting} disabled={isSubmitting}>
                           {isSubmitting ? "Sending…" : "Send message"}
                         </PillButton>
                       </div>

@@ -164,7 +164,7 @@ export function BookingBar({ compact }: { compact?: boolean }) {
       <span className="h-10 w-px bg-line" />
       <div className="flex shrink-0 flex-col gap-1.5 px-[22px]">
         <span className="v2-eyebrow text-brand">Seats</span>
-        <div className="flex items-center gap-3.5">
+        <div className="-my-[5px] flex items-center gap-3.5">
           <button type="button" className={stepBtn} disabled={seats <= 1} onClick={() => setSeats((s) => Math.max(1, s - 1))} aria-label="Fewer seats">
             <Minus className="size-3.5" />
           </button>
@@ -237,8 +237,9 @@ export function HomeHero({ rating }: { rating: number | null }) {
               >
                 {line2}
               </span>
+              <span className="sr-only"> — Stay Inn Hostels, an affordable hostel in Lahore for students and working professionals</span>
             </h1>
-            <p className="v2-rise max-w-[560px] text-[16px] leading-[1.6] text-[#e5e9f0] lg:text-[18px] lg:leading-[1.65]" style={{ ["--v2-delay" as string]: "240ms" }}>
+            <p className="v2-rise max-w-[580px] text-[16px] leading-[1.6] text-pretty text-[#e5e9f0] lg:text-[18px] lg:leading-[1.65]" style={{ ["--v2-delay" as string]: "240ms" }}>
               {s.description}
             </p>
             <div className="v2-rise flex flex-col gap-3 sm:flex-row" style={{ ["--v2-delay" as string]: "320ms" }}>

@@ -90,6 +90,7 @@ export function BookingRulesContent() {
   return (
     <>
       <PhotoHero
+        seoSuffix="— Stay Inn Hostels booking rules and house policies"
         image="/v2/why-photo.png"
         eyebrow="Booking rules"
         height="sm"
@@ -117,9 +118,26 @@ export function BookingRulesContent() {
             ))}
           </ul>
         </nav>
+        {/* Mobile: the side nav is hidden, so keep a swipeable section strip under the header. */}
+        <nav className="sticky top-[76px] z-20 -mx-5 -my-6 border-b border-line bg-white/90 px-5 py-3 backdrop-blur-xl lg:hidden" aria-label="Sections">
+          <div className="v2-no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+            {sections.map((x) => (
+              <a
+                key={x.id}
+                href={`#${x.id}`}
+                className={cn(
+                  "shrink-0 rounded-full px-4 py-2 text-[13px] font-medium whitespace-nowrap transition-colors",
+                  active === x.id ? "bg-ink-950 text-white" : "border border-line text-ink-700",
+                )}
+              >
+                {x.title}
+              </a>
+            ))}
+          </div>
+        </nav>
         <div className="flex min-w-0 flex-col">
           {sections.map((x, i) => (
-            <Reveal key={x.id} as="section" id={x.id} className={cn("scroll-mt-32 py-10 first:pt-0", i > 0 && "border-t border-line")}>
+            <Reveal key={x.id} as="section" id={x.id} className={cn("scroll-mt-40 py-10 first:pt-0 lg:scroll-mt-32", i > 0 && "border-t border-line")}>
               <h2 className="flex items-baseline gap-4">
                 <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
                 <span className="font-display text-[28px] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[36px]">{x.title}</span>

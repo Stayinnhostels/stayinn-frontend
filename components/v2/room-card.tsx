@@ -55,7 +55,7 @@ export function RoomCard({
         </div>
       </div>
       <div className="flex flex-col gap-3 bg-white px-6 pt-5 pb-6">
-        <h3 className="font-display truncate text-[24px] leading-[1.2] font-semibold tracking-[-0.3px] text-ink-950 lg:text-[28px]">
+        <h3 title={roomTitle(room)} className="font-display line-clamp-2 text-[24px] leading-[1.2] font-semibold tracking-[-0.3px] text-ink-950 lg:text-[28px]">
           {roomTitle(room)}
         </h3>
         {amenities.length ? (

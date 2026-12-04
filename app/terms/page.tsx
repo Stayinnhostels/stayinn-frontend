@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions — Stay Inn Hostels",
-  description: "Booking terms, cancellation rules, liability, and house policies at Stay Inn Hostels.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Terms & Conditions | Stay Inn Hostels",
+  description:
+    "Terms and conditions for staying at Stay Inn Hostels in Lahore: bookings, payments, security deposit, cancellations, resident conduct and liability.",
+  path: "/terms",
+});
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

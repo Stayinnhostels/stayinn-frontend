@@ -24,7 +24,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useCurrency } from "@/components/currency-provider";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { Eyebrow, FieldShell, PillButton, PillLink, fieldInputClass } from "@/components/v2/ui";
-import { formatMoveInLabel } from "@/components/v2/home/home-hero";
+import { checkOutForMonths, formatMoveInLabel } from "@/components/v2/home/home-hero";
 import { V2Select, type V2Option } from "@/components/v2/select";
 import { getApiBaseUrl } from "@/lib/api-client";
 import { BOOKING_RULES_DEFAULTS } from "@/lib/booking-rules";
@@ -34,7 +34,7 @@ import { validateCouponApi, type ValidateCouponResult } from "@/lib/coupons-api"
 import { formatPhoneForDisplay, resolvePropertyContact } from "@/lib/property-contact";
 import { securityDepositForSeats } from "@/lib/security-deposit";
 import { resolveMapOpenUrl } from "@/lib/map-embed";
-import { clampMoveInDate, nightsBetween, parseStaySearch, todayIsoDate } from "@/lib/stay-dates";
+import { addDaysIso, clampMoveInDate, nightsBetween, parseStaySearch, todayIsoDate } from "@/lib/stay-dates";
 import { cn } from "@/lib/utils";
 
 const NIGHT_PRESETS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30];
@@ -497,6 +497,7 @@ function BookingForm() {
         </div>
         <h1 className="v2-rise font-display text-[32px] leading-[1.08] font-semibold tracking-[-1px] text-ink-950 lg:mt-9 lg:text-[64px] lg:tracking-[-1.5px]" style={{ ["--v2-delay" as string]: "60ms" }}>
           Book your <span className="text-brand lg:text-[92px] lg:leading-[0.98] lg:tracking-[-2px]">seat(s).</span>
+          <span className="sr-only"> at Stay Inn Hostels, Lahore</span>
         </h1>
         <p className="v2-rise mt-3 max-w-[600px] text-[16px] leading-[1.65] text-ink-500 lg:mt-7 lg:text-[18px]" style={{ ["--v2-delay" as string]: "120ms" }}>
           Choose how many seats you need in a room. Pay nothing online — we&apos;ll confirm via WhatsApp or phone.
@@ -696,8 +697,11 @@ function BookingForm() {
                     className="absolute inset-0 cursor-pointer opacity-0"
                   />
                 </FieldShell>
-                <FieldShell label="Length of stay" icon={<Clock />}>
-                  <span className="text-[15px] font-semibold text-ink-950">{stayText}</span>
+                {/* Length of stay is chosen above — show the resulting move-out date instead of repeating it. */}
+                <FieldShell label={isNightStay ? "Check-out" : "Move-out"} icon={<Clock />}>
+                  <span className="text-[15px] font-semibold text-ink-950">
+                    {formatMoveInLabel(isNightStay ? addDaysIso(moveIn, nights) : checkOutForMonths(moveIn, months))} · {stayText}
+                  </span>
                 </FieldShell>
               </div>
               <FieldShell label="Notes (optional)" htmlFor="notes">

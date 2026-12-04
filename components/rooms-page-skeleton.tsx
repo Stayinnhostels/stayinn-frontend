@@ -43,7 +43,7 @@ export function RoomsPageSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-6 sm:grid-cols-2", className)}>
+    <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2", className)}>
       {Array.from({ length: count }, (_, i) => (
         <RoomCardSkeleton key={i} />
       ))}

@@ -7,6 +7,7 @@ import { FaqItem, PhotoHero } from "@/components/v2/sections";
 import { PillLink, Reveal } from "@/components/v2/ui";
 import { normalizeFaqs } from "@/lib/faqs";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const GENERAL = "General";
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -19,6 +20,7 @@ export function FaqPageContent() {
     [s],
   );
   const [query, setQuery] = useState("");
+  const isMobile = useIsMobile();
   const [topic, setTopic] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(faqs[0] ? `0` : null);
 
@@ -39,6 +41,7 @@ export function FaqPageContent() {
   return (
     <>
       <PhotoHero
+        seoSuffix="— Stay Inn Hostels FAQs"
         image="/v2/room-4seater.png"
         eyebrow={s.faqBadgeText && s.faqBadgeText !== "FAQ" ? s.faqBadgeText : "Help centre"}
         height="md"
@@ -59,7 +62,7 @@ export function FaqPageContent() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search rooms, payments, rules…"
+            placeholder={isMobile ? "Search questions…" : "Search rooms, payments, rules…"}
             aria-label="Search questions"
             className="min-w-0 flex-1 bg-transparent text-[16px] text-white outline-none placeholder:text-white/65"
           />

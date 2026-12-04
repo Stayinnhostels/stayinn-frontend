@@ -154,6 +154,7 @@ export function PhotoHero({
   center,
   children,
   overlay = "left",
+  seoSuffix,
 }: {
   image: string;
   eyebrow: string;
@@ -164,6 +165,8 @@ export function PhotoHero({
   center?: boolean;
   children?: ReactNode;
   overlay?: "left" | "full";
+  /** Read by search engines / screen readers after the visible headline, e.g. "— hostel facilities in Lahore". */
+  seoSuffix?: string;
 }) {
   return (
     <section
@@ -204,6 +207,7 @@ export function PhotoHero({
               <span className="text-[1.15em] leading-[0.94] tracking-[-0.03em] text-brand-400">{accent}</span>
             </>
           ) : null}
+          {seoSuffix ? <span className="sr-only"> {seoSuffix}</span> : null}
         </h1>
         {intro ? (
           <p
@@ -292,9 +296,11 @@ export function StackedTitle({
 }) {
   return (
     <Tag className={cn("font-display font-semibold tracking-[-1.5px] text-ink-950", className)}>
-      <span className={cn("text-[34px] leading-[1.04] sm:text-[48px] lg:text-[64px]", inline ? "" : "block")}>{line1}</span>
-      {inline ? " " : null}
-      <span className={cn("text-[36px] leading-[0.98] tracking-[-2px] text-brand sm:text-[60px] lg:text-[92px]", inline ? "lg:pl-2" : "block")}>
+      <span className={cn("text-[34px] leading-[1.04] sm:text-[48px] lg:text-[64px]", inline ? "" : "block")}>
+        {line1}
+        {inline ? " " : null}
+      </span>
+      <span className={cn("text-[36px] leading-[0.98] tracking-[-2px] text-brand sm:text-[60px] lg:text-[92px]", inline ? "" : "block")}>
         {line2}
       </span>
     </Tag>

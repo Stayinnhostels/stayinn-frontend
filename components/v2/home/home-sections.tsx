@@ -189,12 +189,15 @@ function ColorTile({ tone, icon, title, sub, big, className }: { tone: string; i
 }
 
 export function FacilitiesBento({ facilities }: { facilities: PublicFacility[] }) {
-  const chips = facilities.slice(0, 8);
+  // Chips list the extras — not what the tiles above already show (WiFi/security on mobile; more on desktop).
+  const inTiles = (t: string) => /wi-?fi|internet|security|cctv/i.test(t);
+  const inDesktopTiles = (t: string) => /kitchen|gym|caf|lounge|common|study/i.test(t);
+  const chips = facilities.filter((f) => !inTiles(f.title)).slice(0, 8);
   return (
     <section id="facilities" className="bg-cloud">
-      <div className={cn(SECTION, "flex flex-col gap-4 py-[88px] lg:gap-5 lg:py-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-4 py-[88px] lg:gap-14 lg:py-[140px]")}>
         <SectionHeader
-          className="mb-4 lg:mb-9"
+          className="mb-4 lg:mb-0"
           number="03"
           eyebrow="Facilities"
           title={<StackedTitle line1="Everything you need," line2="already included." />}
@@ -230,11 +233,11 @@ export function FacilitiesBento({ facilities }: { facilities: PublicFacility[] }
             <PhotoTile img="/v2/tile-study.png" chip="Quiet study zone" chipIcon={<BookOpen className="size-4" />} title="Focus, guaranteed." className="h-[300px]" />
           </ScrollTilt>
         </div>
-        <Reveal className="mt-2 flex flex-wrap items-center gap-2 lg:mt-4 lg:gap-2.5">
+        <Reveal className="mt-2 flex flex-wrap items-center gap-2 lg:mt-0 lg:gap-2.5">
           {chips.map((f) => {
             const Icon = resolveFacilityIcon(f.icon);
             return (
-              <span key={f.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-[9px] pr-4 pl-3.5 text-[13px] leading-[1.25] font-medium text-ink-700">
+              <span key={f.id} className={cn("inline-flex items-center gap-2 rounded-full border border-line bg-white py-[9px] pr-4 pl-3.5 text-[13px] leading-[1.25] font-medium text-ink-700", inDesktopTiles(f.title) && "lg:hidden")}>
                 <Icon className="size-4" strokeWidth={1.8} />
                 {f.title}
               </span>

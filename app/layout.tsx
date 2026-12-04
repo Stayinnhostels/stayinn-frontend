@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { TAB_LOGO_SRC } from "@/lib/brand-assets";
 import { buildThemeCssVars } from "@/lib/site-theme";
 import { fetchPublicSiteSettings } from "@/lib/site-settings";
+import { SITE_URL } from "@/lib/seo";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-outfit", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-manrope", display: "swap" });
@@ -13,8 +14,17 @@ const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await fetchPublicSiteSettings();
   return {
-    title: `${settings.hotelName} — ${settings.tagline}`,
+    // Relative canonicals / OG URLs resolve against the www origin.
+    metadataBase: new URL(SITE_URL),
+    // Fallback only — every page sets its own title, description and canonical via pageMetadata().
+    // No canonical here on purpose: a root canonical would be inherited by pages that forget theirs.
+    title: { default: `${settings.hotelName} — Hostel in Lahore for Students & Professionals`, template: `%s | ${settings.hotelName}` },
     description: settings.description,
+    applicationName: settings.hotelName,
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
+      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.trim() } }
+      : {}),
+    formatDetection: { telephone: false, email: false, address: false },
     icons: {
       icon: TAB_LOGO_SRC,
       shortcut: TAB_LOGO_SRC,

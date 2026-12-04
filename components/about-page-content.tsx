@@ -24,6 +24,15 @@ function splitTail(text: string, words = 2): [string, string] {
   return [parts.slice(0, -words).join(" "), parts.slice(-words).join(" ")];
 }
 
+/** "4.8" + "/5" → "4.8/5 · Average rating"; "1" + "Locations" → "1 Location". */
+function tidyStat(st: { k: string; v: string }) {
+  const k = st.k.trim();
+  const v = st.v.trim();
+  if (/^\/\s*\d+$/.test(v)) return { k: `${k}${v.replace(/\s/g, "")}`, v: "Average rating" };
+  if (k === "1" && /[^s]s$/i.test(v) && !/\s/.test(v)) return { k, v: v.slice(0, -1) };
+  return { k, v };
+}
+
 /** About page from dashboard Website → About, laid out per Figma V2 "About". */
 export function AboutPageContent() {
   const s = useSiteSettings();
@@ -49,6 +58,7 @@ export function AboutPageContent() {
     ...(facilitiesCount ? [{ k: String(facilitiesCount), v: "Facilities included" }] : []),
   ]
     .filter((x) => x.k.trim() || x.v.trim())
+    .map(tidyStat)
     .slice(0, 4);
 
   const values = s.aboutValues.filter((v) => v.title || v.desc).slice(0, 4);
@@ -58,6 +68,7 @@ export function AboutPageContent() {
   return (
     <>
       <PhotoHero
+        seoSuffix="— about Stay Inn Hostels, Lahore"
         image="/v2/hero.png"
         eyebrow={s.aboutBadgeText || "About us"}
         height="lg"
@@ -119,7 +130,7 @@ export function AboutPageContent() {
                   <Reveal
                     key={`${v.title}-${i}`}
                     delay={i * 90}
-                    className={cn("group flex min-h-[300px] flex-col justify-between rounded-[28px] p-7 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-elevate)] lg:min-h-[376px] lg:p-8", VALUE_TONES[i])}
+                    className={cn("group flex min-h-[210px] flex-col justify-between rounded-[28px] p-7 sm:min-h-[300px] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-elevate)] lg:min-h-[376px] lg:p-8", VALUE_TONES[i])}
                   >
                     <div className="flex items-start justify-between">
                       <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
@@ -127,7 +138,7 @@ export function AboutPageContent() {
                     </div>
                     <div>
                       <h3 className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[34px]">{v.title}</h3>
-                      <p className="mt-4 text-[16px] leading-[1.6] text-ink-500">{v.desc}</p>
+                      <p className="mt-4 text-[16px] leading-[1.6] text-ink-500 lg:min-h-[4.8em]">{v.desc}</p>
                     </div>
                   </Reveal>
                 );
