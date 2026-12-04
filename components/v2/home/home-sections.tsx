@@ -70,7 +70,7 @@ export function RoomsSection({ rooms, loading }: { rooms: MarketingRoom[]; loadi
 
   return (
     <section id="rooms" className="bg-sky">
-      <div className={cn(SECTION, "flex flex-col gap-8 py-[88px] lg:gap-14 lg:py-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-8 py-14 lg:gap-10 lg:py-20")}>
         <SectionHeader
           number="02"
           eyebrow="Seat booking"
@@ -195,7 +195,7 @@ export function FacilitiesBento({ facilities }: { facilities: PublicFacility[] }
   const chips = facilities.filter((f) => !inTiles(f.title)).slice(0, 8);
   return (
     <section id="facilities" className="bg-cloud">
-      <div className={cn(SECTION, "flex flex-col gap-4 py-[88px] lg:gap-14 lg:py-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-4 py-14 lg:gap-10 lg:py-20")}>
         <SectionHeader
           className="mb-4 lg:mb-0"
           number="03"
@@ -260,7 +260,7 @@ export function FacilitiesBento({ facilities }: { facilities: PublicFacility[] }
 export function WhySection() {
   return (
     <section className="bg-cloud">
-      <div className={cn(SECTION, "flex flex-col gap-8 pb-[88px] lg:flex-row lg:gap-24 lg:pb-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-8 pb-14 lg:flex-row lg:gap-16 lg:pb-20")}>
         <Reveal className="flex flex-col gap-8 lg:w-[520px] lg:shrink-0">
           <Eyebrow number="04">Why Stay Inn</Eyebrow>
           <h2 className="font-display text-[30px] leading-[1.15] font-semibold tracking-[-1px] text-ink-950 lg:text-[48px] lg:leading-[1.1]">
@@ -303,7 +303,7 @@ const EVENTS = [
 export function LifeSection() {
   return (
     <section className="bg-white">
-      <div className={cn(SECTION, "flex flex-col gap-8 py-[88px] lg:gap-14 lg:py-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-8 py-14 lg:gap-10 lg:py-20")}>
         <SectionHeader
           number="★"
           eyebrow="Life at Stay Inn"
@@ -375,7 +375,7 @@ export function TestimonialsSection({ reviews, loading, googleWidgetId }: { revi
   const shown = reviews.slice(0, 3);
   return (
     <section id="reviews" className="bg-sky">
-      <div className={cn(SECTION, "flex flex-col gap-8 pt-[88px] pb-[88px] lg:gap-14 lg:pt-[120px] lg:pb-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-8 pt-14 pb-14 lg:gap-10 lg:pt-16 lg:pb-20")}>
         <SectionHeader
           number="05"
           eyebrow="Residents"
@@ -426,7 +426,7 @@ export function HomeFaqSection() {
   if (!items.length) return null;
   return (
     <section className="bg-white">
-      <div className={cn(SECTION, "flex flex-col gap-6 py-[88px] lg:flex-row lg:gap-24 lg:py-[140px]")}>
+      <div className={cn(SECTION, "flex flex-col gap-6 py-14 lg:flex-row lg:gap-16 lg:py-20")}>
         <Reveal className="flex flex-col gap-7 lg:w-[400px] lg:shrink-0">
           <Eyebrow number="06">FAQ</Eyebrow>
           <h2 className="font-display text-[30px] leading-[1.15] font-semibold tracking-[-1px] text-ink-950 lg:text-[48px] lg:leading-[1.1]">

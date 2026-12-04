@@ -1,5 +1,7 @@
 "use client";
 
+import { StatCards } from "@/components/v2/home/statement-section";
+
 import { useEffect, useState } from "react";
 import { Heart, ShieldCheck, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { useSiteSettings } from "@/components/site-settings-provider";
@@ -79,7 +81,7 @@ export function AboutPageContent() {
 
       {s.aboutMissionHeading || s.aboutMissionParagraph1 || s.aboutMissionParagraph2 ? (
         <section className="bg-white">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-[88px] lg:gap-16 lg:px-16 lg:py-[140px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-14 lg:gap-16 lg:px-16 lg:py-20">
             <Reveal>
               <Eyebrow number="01">Our story</Eyebrow>
             </Reveal>
@@ -90,7 +92,7 @@ export function AboutPageContent() {
                 </p>
               </Reveal>
             ) : null}
-            <div className="grid gap-6 lg:grid-cols-2 lg:gap-24">
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
               {[s.aboutMissionParagraph1, s.aboutMissionParagraph2].filter(Boolean).map((p, i) => (
                 <Reveal key={i} delay={140 + i * 80}>
                   <p className="text-[16px] leading-[1.7] text-ink-500 lg:text-[18px]">{p}</p>
@@ -102,21 +104,16 @@ export function AboutPageContent() {
       ) : null}
 
       {stats.length ? (
-        <section className="bg-sky">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-8 px-5 py-14 lg:flex lg:justify-between lg:px-16 lg:py-[88px]">
-            {stats.map((st, i) => (
-              <Reveal key={`${st.k}-${i}`} delay={i * 80} className="flex flex-col gap-1.5">
-                <span className="font-display text-[40px] leading-none font-semibold tracking-[-1px] text-ink-950 lg:text-[52px]">{st.k}</span>
-                <span className="text-[13px] font-medium text-ink-500">{st.v}</span>
-              </Reveal>
-            ))}
+        <section className="bg-white">
+          <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-16 lg:py-16">
+            <StatCards stats={stats.map((st) => ({ v: st.k, l: st.v }))} />
           </div>
         </section>
       ) : null}
 
       {values.length ? (
         <section className="bg-cloud">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-[88px] lg:gap-14 lg:px-16 lg:py-[120px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-14 lg:gap-10 lg:px-16 lg:py-16">
             <Reveal className="flex flex-col gap-6">
               <Eyebrow number="02">{s.aboutValuesBadge || "What we stand for"}</Eyebrow>
               <h2 className="font-display max-w-[640px] text-[34px] leading-[1.08] font-semibold tracking-[-1px] text-ink-950 lg:text-[52px]">
@@ -130,15 +127,15 @@ export function AboutPageContent() {
                   <Reveal
                     key={`${v.title}-${i}`}
                     delay={i * 90}
-                    className={cn("group flex min-h-[210px] flex-col justify-between rounded-[28px] p-7 sm:min-h-[300px] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-elevate)] lg:min-h-[376px] lg:p-8", VALUE_TONES[i])}
+                    className={cn("group flex min-h-[180px] flex-col justify-between gap-8 rounded-[28px] p-6 sm:min-h-[220px] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-elevate)] lg:min-h-[250px] lg:p-7", VALUE_TONES[i])}
                   >
                     <div className="flex items-start justify-between">
                       <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
                       <Icon className={cn("size-6 transition-transform duration-500 group-hover:scale-110", i === 0 ? "text-brand" : "text-ink-950")} strokeWidth={1.7} />
                     </div>
                     <div>
-                      <h3 className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[34px]">{v.title}</h3>
-                      <p className="mt-4 text-[16px] leading-[1.6] text-ink-500 lg:min-h-[4.8em]">{v.desc}</p>
+                      <h3 className="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.5px] text-ink-950 lg:text-[28px]">{v.title}</h3>
+                      <p className="mt-2 text-[15px] leading-[1.55] text-ink-500">{v.desc}</p>
                     </div>
                   </Reveal>
                 );
@@ -150,7 +147,7 @@ export function AboutPageContent() {
 
       {s.aboutNearby.length ? (
         <section className="bg-white">
-          <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-10 px-5 py-[88px] lg:flex-row lg:gap-20 lg:px-16 lg:py-[140px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-10 px-5 py-14 lg:flex-row lg:gap-10 lg:px-16 lg:py-20">
             <Reveal className="group w-full overflow-hidden rounded-[28px] lg:w-[640px] lg:shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/v2/hero.png" alt="" aria-hidden loading="lazy" className="h-[320px] w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105 lg:h-[520px]" />

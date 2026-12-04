@@ -404,7 +404,7 @@ function RoomsPageContent() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-20 lg:grid-cols-[320px_1fr] lg:px-16 lg:pb-[120px]">
+      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-20 lg:grid-cols-[320px_1fr] lg:px-16 lg:pb-16">
         <aside className="hidden self-start lg:sticky lg:top-28 lg:block">
           <div className="v2-rise rounded-[28px] border border-line bg-white p-7" style={{ ["--v2-delay" as string]: "240ms" }}>
             <div className="flex items-center justify-between border-b border-line pb-6">

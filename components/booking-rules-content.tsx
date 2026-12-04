@@ -72,6 +72,13 @@ export function BookingRulesContent() {
     },
   ];
 
+  const facts = [
+    { label: "Check-in", value: `From ${formatTime24h(s.checkInTime)}` },
+    { label: "Check-out", value: `By ${formatTime24h(s.checkOutTime)}` },
+    { label: "Deposit", value: `${s.depositPercent}% of rent` },
+    { label: "Free cancellation", value: `${s.cancellationWindowHours} hours` },
+  ];
+
   const [active, setActive] = useState(sections[0].id);
   useEffect(() => {
     const els = sections.map((x) => document.getElementById(x.id)).filter(Boolean) as HTMLElement[];
@@ -98,54 +105,67 @@ export function BookingRulesContent() {
         accent="made simple."
         intro="Everything you need to know before you move in — clear, fair and transparent."
       />
-      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-16 lg:grid-cols-[300px_1fr] lg:gap-24 lg:px-16 lg:py-[120px]">
+      {/* Mobile: section strip under the header */}
+      <nav className="sticky top-[76px] z-20 border-b border-line bg-white/90 backdrop-blur-xl lg:hidden" aria-label="Sections">
+        <div className="v2-no-scrollbar flex gap-1 overflow-x-auto px-5">
+          {sections.map((x) => (
+            <a
+              key={x.id}
+              href={`#${x.id}`}
+              className={cn(
+                "relative shrink-0 px-3 py-3.5 text-[14px] whitespace-nowrap transition-colors",
+                active === x.id ? "font-medium text-ink-950" : "text-ink-500",
+              )}
+            >
+              {x.title}
+              <span className={cn("absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ink-950", active === x.id ? "opacity-100" : "opacity-0")} />
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-20 lg:px-16 lg:py-16">
         <nav className="hidden self-start lg:sticky lg:top-32 lg:block" aria-label="On this page">
           <p className="v2-eyebrow text-ink-500">On this page</p>
-          <ul className="mt-4 flex flex-col gap-1">
+          <ul className="mt-5 flex flex-col border-l border-line">
             {sections.map((x, i) => (
               <li key={x.id}>
                 <a
                   href={`#${x.id}`}
                   className={cn(
-                    "flex items-center gap-3 rounded-[14px] px-4 py-2.5 text-[15px] transition-colors",
-                    active === x.id ? "bg-cloud font-medium text-ink-950" : "text-ink-500 hover:text-ink-950",
+                    "-ml-px flex items-center gap-3 border-l-2 py-2.5 pl-4 text-[15px] transition-colors",
+                    active === x.id ? "border-brand font-medium text-ink-950" : "border-transparent text-ink-500 hover:text-ink-950",
                   )}
                 >
-                  <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
+                  <span className={cn("v2-eyebrow text-[11px]", active === x.id ? "text-brand" : "text-ink-300")}>{String(i + 1).padStart(2, "0")}</span>
                   {x.title}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        {/* Mobile: the side nav is hidden, so keep a swipeable section strip under the header. */}
-        <nav className="sticky top-[76px] z-20 -mx-5 -my-6 border-b border-line bg-white/90 px-5 py-3 backdrop-blur-xl lg:hidden" aria-label="Sections">
-          <div className="v2-no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-            {sections.map((x) => (
-              <a
-                key={x.id}
-                href={`#${x.id}`}
-                className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-[13px] font-medium whitespace-nowrap transition-colors",
-                  active === x.id ? "bg-ink-950 text-white" : "border border-line text-ink-700",
-                )}
-              >
-                {x.title}
-              </a>
+
+        <div className="min-w-0 max-w-[860px]">
+          <Reveal className="grid grid-cols-2 border-y border-line sm:grid-cols-4">
+            {facts.map((f, i) => (
+              <div key={f.label} className={cn("py-4 sm:px-5 sm:first:pl-0", i % 2 === 1 && "pl-4 sm:pl-5", i > 0 && "sm:border-l sm:border-line", i >= 2 && "border-t border-line sm:border-t-0")}>
+                <p className="text-[13px] text-ink-500">{f.label}</p>
+                <p className="mt-0.5 text-[16px] font-semibold text-ink-950">{f.value}</p>
+              </div>
             ))}
-          </div>
-        </nav>
-        <div className="flex min-w-0 flex-col">
+          </Reveal>
+
           {sections.map((x, i) => (
-            <Reveal key={x.id} as="section" id={x.id} className={cn("scroll-mt-40 py-10 first:pt-0 lg:scroll-mt-32", i > 0 && "border-t border-line")}>
-              <h2 className="flex items-baseline gap-4">
+            <Reveal key={x.id} as="section" id={x.id} className={cn("scroll-mt-36 py-8 lg:scroll-mt-32 lg:py-10", i > 0 && "border-t border-line")}>
+              <h2 className="flex items-baseline gap-3">
                 <span className="v2-eyebrow text-brand">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display text-[28px] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[36px]">{x.title}</span>
+                <span className="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.5px] text-ink-950 lg:text-[30px]">{x.title}</span>
               </h2>
-              <CheckList large className="mt-6" items={x.items} />
+              <CheckList className={cn("mt-5", x.items.length > 5 && "sm:grid sm:grid-cols-2 sm:gap-x-10")} items={x.items} />
             </Reveal>
           ))}
-          <p className="mt-6 text-[14px] text-ink-500">
+
+          <p className="border-t border-line pt-6 text-[14px] text-ink-500">
             Also see our{" "}
             <Link href="/terms" className="font-medium text-brand hover:underline">
               Terms &amp; Conditions

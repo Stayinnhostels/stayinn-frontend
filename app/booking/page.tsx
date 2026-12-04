@@ -132,7 +132,7 @@ function BookingSuccessView({
   return (
     <div className="v2 flex min-h-screen flex-col bg-white">
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pt-8 pb-20 lg:px-16 lg:pt-16">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pt-8 pb-14 lg:px-16 lg:pt-16">
         <Steps step={3} />
         <div className="mx-auto mt-10 w-full max-w-[560px] text-center lg:mt-16">
           <div className="v2-rise mx-auto flex size-16 items-center justify-center rounded-full bg-mint text-wa">
@@ -508,7 +508,7 @@ function BookingForm() {
       </section>
 
       {loadingRooms ? (
-        <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-24 lg:grid-cols-[1fr_440px] lg:px-16">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-16 lg:grid-cols-[1fr_440px] lg:px-16">
           <div className="h-[640px] animate-pulse rounded-[32px] bg-cloud" />
           <div className="hidden h-[520px] animate-pulse rounded-[32px] bg-cloud lg:block" />
         </div>
@@ -520,7 +520,7 @@ function BookingForm() {
           </div>
         </div>
       ) : (
-        <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-24 lg:grid-cols-[1fr_440px] lg:px-16 lg:pb-[120px]">
+        <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-16 lg:grid-cols-[1fr_440px] lg:px-16 lg:pb-16">
           {/* Mobile selected room */}
           <div className="flex items-center gap-3 rounded-[24px] bg-sky p-2.5 pr-5 lg:hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}

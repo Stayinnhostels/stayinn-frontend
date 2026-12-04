@@ -79,7 +79,7 @@ export function RoomReviewsSection({ roomId, roomTitle }: RoomReviewsSectionProp
   const avg = averageRating(reviews);
 
   return (
-    <section className="mx-auto max-w-[1440px] scroll-mt-28 px-5 pb-20 lg:px-16 lg:pb-[120px]" id="room-reviews">
+    <section className="mx-auto max-w-[1440px] scroll-mt-28 px-5 pb-14 lg:px-16 lg:pb-16" id="room-reviews">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-[28px] font-semibold tracking-[-0.6px] text-ink-950 lg:text-[36px]">Guest reviews</h2>

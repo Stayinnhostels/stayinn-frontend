@@ -102,7 +102,7 @@ export function FacilitiesContent() {
       />
 
       <section className="bg-cloud">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-[88px] lg:gap-14 lg:px-16 lg:py-[120px]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-14 lg:gap-10 lg:px-16 lg:py-16">
           <SectionHeader
             number="01"
             eyebrow="Included"
@@ -143,7 +143,7 @@ export function FacilitiesContent() {
       </section>
 
       <section className="bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-14 px-5 py-[88px] lg:gap-24 lg:px-16 lg:py-[120px]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-14 px-5 py-14 lg:gap-16 lg:px-16 lg:py-16">
           <Reveal className="flex flex-col gap-6">
             <Eyebrow number="02">Spaces</Eyebrow>
             <h2 className="font-display max-w-[700px] text-[34px] leading-[1.08] font-semibold tracking-[-1px] text-ink-950 lg:text-[48px]">
@@ -157,7 +157,7 @@ export function FacilitiesContent() {
       </section>
 
       <section className="bg-sky">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-8 px-5 py-14 lg:flex lg:justify-between lg:px-16 lg:py-[88px]">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-8 px-5 py-14 lg:flex lg:justify-between lg:px-16 lg:py-12">
           <Stat value={officeHoursShort.replace(/\s/g, "")} label="Reception, daily" delay={0} />
           <Stat value={hourOnly(s.checkInTime)} label="Check-in from" delay={80} />
           <Stat value={hourOnly(s.checkOutTime)} label="Check-out by" delay={160} />
@@ -165,7 +165,7 @@ export function FacilitiesContent() {
         </div>
       </section>
 
-      <div className="pt-20 lg:pt-[120px]">
+      <div className="pt-14 lg:pt-16">
         <CtaBand chip={`Tours daily  ·  ${officeHoursShort}`} before="See it" accent="for yourself." />
       </div>
     </>

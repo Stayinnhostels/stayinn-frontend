@@ -483,8 +483,8 @@ function RoomDetail() {
       </section>
 
       {/* Body */}
-      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-6 pb-16 lg:grid-cols-[1fr_420px] lg:gap-16 lg:px-16 lg:pt-14 lg:pb-[120px]">
-        <div className="flex min-w-0 flex-col gap-10 lg:gap-14">
+      <section className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-6 pb-16 lg:grid-cols-[1fr_420px] lg:gap-16 lg:px-16 lg:pt-14 lg:pb-16">
+        <div className="flex min-w-0 flex-col gap-10 lg:gap-10">
           {/* Mobile title */}
           <div className="flex flex-col gap-3.5 lg:hidden">
             <div className="flex flex-wrap gap-2">
@@ -642,7 +642,7 @@ function RoomDetail() {
 
       {similar.length ? (
         <section className="bg-sky">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-[88px] lg:gap-12 lg:px-16 lg:py-[120px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-14 lg:gap-12 lg:px-16 lg:py-16">
             <div className="flex items-end justify-between gap-4">
               <h2 className="font-display text-[34px] leading-[1.05] font-semibold tracking-[-1px] lg:text-[64px] lg:tracking-[-1.5px]">
                 You may <span className="text-brand lg:text-[80px] lg:tracking-[-2px]">also like.</span>

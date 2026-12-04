@@ -75,7 +75,15 @@ function CountUp({ value, run }: { value: string; run: boolean }) {
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run, value]);
-  return <>{m ? shown : value}</>;
+  if (!m) return <>{value}</>;
+  // The animated number starts at 0, so search engines and screen readers get the real value
+  // from a hidden copy instead of reading "0+".
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{value}</span>
+    </>
+  );
 }
 
 /* ─────────── Statement copy ─────────── */
@@ -188,15 +196,8 @@ function normalizeStat(v: string, l: string): { v: string; l: string } {
   return { v: v.trim(), l: label };
 }
 
-export function StatementSection({ facilitiesCount }: { facilitiesCount: number }) {
-  const s = useSiteSettings();
-  const stats = [
-    s.heroShowStats && s.heroStat1Value ? normalizeStat(s.heroStat1Value, s.heroStat1Label) : null,
-    s.heroShowStats && s.heroStat2Value ? normalizeStat(s.heroStat2Value, s.heroStat2Label) : null,
-    s.heroShowStats && s.heroStat3Value ? normalizeStat(s.heroStat3Value, s.heroStat3Label) : null,
-    facilitiesCount > 0 ? { v: String(facilitiesCount), l: "Facilities included" } : null,
-  ].filter(Boolean) as { v: string; l: string }[];
-
+/** Landing-page stat cards (count-up, tinted tiles). Shared with the About page. */
+export function StatCards({ stats, className }: { stats: { v: string; l: string }[]; className?: string }) {
   const statsRef = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(false);
   useEffect(() => {
@@ -215,11 +216,30 @@ export function StatementSection({ facilitiesCount }: { facilitiesCount: number 
     return () => io.disconnect();
   }, []);
 
+  if (!stats.length) return null;
+  return (
+    <div ref={statsRef} className={cn("grid grid-cols-2 gap-3 lg:gap-5", stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2", className)}>
+      {stats.map((st, i) => (
+        <StatCard key={`${st.l}-${i}`} value={st.v} label={st.l} index={i} run={run} />
+      ))}
+    </div>
+  );
+}
+
+export function StatementSection({ facilitiesCount }: { facilitiesCount: number }) {
+  const s = useSiteSettings();
+  const stats = [
+    s.heroShowStats && s.heroStat1Value ? normalizeStat(s.heroStat1Value, s.heroStat1Label) : null,
+    s.heroShowStats && s.heroStat2Value ? normalizeStat(s.heroStat2Value, s.heroStat2Label) : null,
+    s.heroShowStats && s.heroStat3Value ? normalizeStat(s.heroStat3Value, s.heroStat3Label) : null,
+    facilitiesCount > 0 ? { v: String(facilitiesCount), l: "Facilities included" } : null,
+  ].filter(Boolean) as { v: string; l: string }[];
+
   return (
     <section className="relative overflow-hidden bg-white">
       {/* soft brand glow behind the statement */}
       <div aria-hidden className="pointer-events-none absolute top-24 -right-40 size-[520px] rounded-full bg-brand-100/60 blur-[120px]" />
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-5 pt-[88px] pb-[72px] lg:gap-16 lg:px-16 lg:pt-[140px] lg:pb-[120px]">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-5 pt-14 pb-12 lg:gap-16 lg:px-16 lg:pt-20 lg:pb-16">
         <Reveal className="flex items-center justify-between gap-6">
           <Eyebrow number="01">The Stay Inn way</Eyebrow>
           <span className="hidden items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-medium text-ink-700 lg:inline-flex">
@@ -233,13 +253,7 @@ export function StatementSection({ facilitiesCount }: { facilitiesCount: number 
 
         <StatementCopy />
 
-        {stats.length ? (
-          <div ref={statsRef} className={cn("grid grid-cols-2 gap-3 lg:gap-5", stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
-            {stats.map((st, i) => (
-              <StatCard key={`${st.l}-${i}`} value={st.v} label={st.l} index={i} run={run} />
-            ))}
-          </div>
-        ) : null}
+        <StatCards stats={stats} />
       </div>
     </section>
   );

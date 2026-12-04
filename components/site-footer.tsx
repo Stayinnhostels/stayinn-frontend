@@ -101,7 +101,7 @@ export function SiteFooter() {
 
   return (
     <footer className="v2 relative overflow-hidden bg-cloud">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-5 pt-20 pb-10 lg:gap-[72px] lg:px-16 lg:pt-28 lg:pb-14">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-5 pt-12 pb-10 lg:gap-12 lg:px-16 lg:pt-16 lg:pb-14">
         {/* CTA row */}
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <h2 className="font-display font-semibold tracking-[-1px]">

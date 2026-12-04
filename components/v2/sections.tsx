@@ -109,7 +109,7 @@ export function CtaBand({
   className?: string;
 }) {
   return (
-    <section className={cn("bg-white px-5 pb-20 lg:px-16 lg:pb-[140px]", className)}>
+    <section className={cn("bg-white px-5 pb-14 lg:px-16 lg:pb-20", className)}>
       <ZoomIn className="relative mx-auto flex h-[460px] max-w-[1312px] flex-col items-center justify-center gap-7 overflow-hidden rounded-[28px] px-6 text-center lg:h-[560px] lg:rounded-[36px] lg:px-16">
         <div className="absolute inset-0 overflow-hidden">
           <Parallax speed={0.12} scale={1.18}>
@@ -172,7 +172,7 @@ export function PhotoHero({
     <section
       className={cn(
         "relative flex overflow-hidden bg-ink-950",
-        height === "sm" ? "min-h-[560px] lg:h-[600px]" : height === "md" ? "min-h-[600px] lg:h-[640px]" : "min-h-[640px] lg:h-[760px]",
+        height === "sm" ? "min-h-[440px] lg:h-[460px]" : height === "md" ? "min-h-[480px] lg:h-[520px]" : "min-h-[560px] lg:h-[660px]",
         center ? "items-center justify-center" : "items-end",
       )}
     >
@@ -189,7 +189,7 @@ export function PhotoHero({
       />
       <div
         className={cn(
-          "relative mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 pt-32 pb-16 lg:px-16 lg:pb-[88px]",
+          "relative mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 pt-32 pb-16 lg:px-16 lg:pb-14",
           center && "items-center pb-16 text-center lg:pb-16",
         )}
       >
