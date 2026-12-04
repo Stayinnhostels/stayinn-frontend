@@ -494,10 +494,7 @@ function RoomDetail() {
           <Reveal>
             <h2 className="font-display hidden text-[36px] font-semibold tracking-[-0.6px] lg:block">Overview</h2>
             {room.desc_html ? (
-              <div
-                className="mt-3 max-w-[780px] text-[16px] leading-[1.65] text-ink-500 lg:mt-5 lg:text-[18px] [&_a]:text-brand [&_li]:ml-5 [&_li]:list-disc [&_p+p]:mt-3 [&_strong]:text-ink-950"
-                dangerouslySetInnerHTML={{ __html: room.desc_html }}
-              />
+              <RoomDescription html={room.desc_html} />
             ) : (
               <p className="mt-3 max-w-[780px] text-[16px] leading-[1.65] whitespace-pre-line text-ink-500 lg:mt-5 lg:text-[18px]">{room.desc}</p>
             )}
@@ -679,6 +676,47 @@ function RoomDetail() {
       {lightbox != null ? <Lightbox images={gallery} index={lightbox} onClose={() => setLightbox(null)} onIndex={setLightbox} /> : null}
 
       <SiteFooter />
+    </div>
+  );
+}
+
+/**
+ * Rich room description (Markdown → safe HTML from the API). Long copy is collapsed behind
+ * "Read full description" — the full text stays in the DOM, so search engines still index it.
+ */
+function RoomDescription({ html }: { html: string }) {
+  const [open, setOpen] = useState(false);
+  const long = html.length > 1400;
+  return (
+    <div className="mt-3 max-w-[780px] lg:mt-5">
+      <div
+        id="room-description"
+        className={cn(
+          "relative text-[16px] leading-[1.65] text-ink-500 lg:text-[18px]",
+          "[&>*+*]:mt-3 [&_a]:text-brand [&_a]:underline-offset-2 hover:[&_a]:underline [&_strong]:font-semibold [&_strong]:text-ink-950 [&_em]:italic",
+          "[&_h2]:font-display [&_h3]:font-display [&_h4]:font-display [&_h2]:text-ink-950 [&_h3]:text-ink-950 [&_h4]:text-ink-950 [&_h2]:font-semibold [&_h3]:font-semibold [&_h4]:font-semibold",
+          "[&_h2]:text-[22px] [&_h3]:text-[20px] [&_h4]:text-[18px] lg:[&_h2]:text-[26px] lg:[&_h3]:text-[24px] lg:[&_h4]:text-[20px] [&_h2]:tracking-[-0.3px] [&_h3]:tracking-[-0.3px] [&_h2]:leading-[1.25] [&_h3]:leading-[1.25]",
+          "[&>h2]:mt-8 [&>h3]:mt-8 [&>h4]:mt-6 [&>h2:first-child]:mt-0 [&>h3:first-child]:mt-0",
+          "[&_ul]:pl-5 [&_ol]:pl-5 [&_ul]:list-disc [&_ol]:list-decimal [&_li]:pl-1 [&_li+li]:mt-1.5 [&_li::marker]:text-brand",
+          "[&_blockquote]:border-l-[3px] [&_blockquote]:border-brand [&_blockquote]:bg-cloud [&_blockquote]:rounded-r-[14px] [&_blockquote]:py-3 [&_blockquote]:pr-4 [&_blockquote]:pl-5 [&_blockquote]:text-ink-950 [&>blockquote]:my-6",
+          "[&_hr]:my-6 [&_hr]:border-line [&_code]:rounded [&_code]:bg-cloud [&_code]:px-1",
+          long && !open && "max-h-[460px] overflow-hidden lg:max-h-[520px]",
+        )}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {long ? (
+        <div className={cn("relative", !open && "-mt-24 bg-gradient-to-t from-white via-white/90 to-transparent pt-20")}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="room-description"
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-11 items-center rounded-full border border-line bg-white px-5 text-[15px] font-medium text-ink-950 transition-colors hover:border-ink-950"
+          >
+            {open ? "Show less" : "Read full description"}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
