@@ -74,10 +74,8 @@ export function formatSeatsFree(count: number) {
   return `${count} seats free`;
 }
 
-export function formatMarketingRoomTitle(room: Pick<MarketingRoom, "title" | "room_number">) {
-  if (room.room_number != null) {
-    return `${room.room_number} · ${room.title}`;
-  }
+/** Guest-facing room name. Room numbers are internal (admin only), so they are never shown. */
+export function formatMarketingRoomTitle(room: Pick<MarketingRoom, "title">) {
   return room.title;
 }
 

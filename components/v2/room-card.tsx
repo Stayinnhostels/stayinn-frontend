@@ -14,8 +14,9 @@ export function availabilityLabel(room: Pick<MarketingRoom, "beds_available" | "
   return free === 1 ? "1 seat left" : `${free} seats left`;
 }
 
-export function roomTitle(room: Pick<MarketingRoom, "title" | "room_number">) {
-  return room.room_number != null ? `${room.room_number} · ${room.title}` : room.title;
+/** Guest-facing room name — room numbers are admin-only. */
+export function roomTitle(room: Pick<MarketingRoom, "title">) {
+  return room.title;
 }
 
 /** Figma "V2 Room Card": photo on top, details below. Hover: photo zooms, amenities reveal, arrow turns blue. */

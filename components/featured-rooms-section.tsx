@@ -77,7 +77,7 @@ export function FeaturedRoomsSection() {
             <div className="flex items-baseline justify-between">
               <div>
                 <h3 className="text-2xl font-extrabold">
-                  {r.room_number != null ? `${r.room_number} · ${r.title}` : r.title}
+                  {r.title}
                 </h3>
                 <div className="mt-0.5 text-xs text-muted-foreground">{r.type}</div>
               </div>

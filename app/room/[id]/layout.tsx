@@ -28,7 +28,7 @@ async function loadRoom(id: string): Promise<MarketingRoom | "missing" | null> {
 }
 
 function roomName(r: MarketingRoom) {
-  return r.room_number != null ? `Room ${r.room_number} — ${r.title}` : r.title;
+  return r.title;
 }
 
 /** Cut at a word boundary so search snippets never end mid-word. */
@@ -61,9 +61,12 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       : `${room.type} hostel room in Lahore ${price}.${room.amenities.length ? ` ${room.amenities.slice(0, 4).join(", ")}.` : ""} See photos and free seats, then book online.`,
     158,
   );
-  const title = `${name} | Stay Inn Hostels Lahore`;
+  // Longest brand suffix that still fits ~65 chars, so the room's own words are never cut.
+  const title =
+    [`${name} | Stay Inn Hostels Lahore`, `${name} | Stay Inn Hostels`, `${name} | Stay Inn`, name].find((t) => t.length <= 65) ??
+    clip(name, 64);
   return pageMetadata({
-    title: title.length > 65 ? `${clip(name, 44)} | Stay Inn Hostels` : title,
+    title,
     description,
     path: `/room/${room.id}`,
     image: /^https?:\/\//.test(room.img) || room.img.startsWith("/") ? room.img : undefined,

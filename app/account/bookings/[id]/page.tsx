@@ -89,7 +89,6 @@ export default function AccountBookingDetailPage() {
               <p className="mt-2 text-[15px] text-muted-foreground">
                 {stayLengthLabel(booking)} · {booking.seats_booked}{" "}
                 {booking.seats_booked === 1 ? "seat" : "seats"}
-                {booking.room_number != null ? ` · Room ${booking.room_number}` : ""}
               </p>
             </div>
             <BookingStatusBadge status={booking.status} />

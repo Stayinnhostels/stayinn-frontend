@@ -484,7 +484,7 @@ function BookingForm() {
 
   const stayText = isNightStay ? `${nights} night${nights === 1 ? "" : "s"}` : `${months} month${months === 1 ? "" : "s"}`;
   const bedText = beds.length ? beds.map(seatCode).join(", ") : null;
-  const roomName = room ? (room.room_number != null ? `${room.room_number} · ${room.title}` : room.title) : "";
+  const roomName = room ? room.title : "";
   const phoneDisplay = settings.phone ? formatPhoneForDisplay(settings.phone) : "";
 
   return (
@@ -585,7 +585,7 @@ function BookingForm() {
                 }}
                 options={rooms.map((r) => ({
                   value: r.id,
-                  label: r.room_number != null ? `${r.room_number} · ${r.title}` : r.title,
+                  label: r.title,
                   hint: `${r.type} · ${formatSeatsFree(r.beds_available)} · ${formatPrice(r.price)} / seat`,
                 }))}
               />
